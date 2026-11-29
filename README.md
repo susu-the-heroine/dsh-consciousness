@@ -14,6 +14,8 @@
 
 四万六千行，六十四项能力，L5 跑过。
 
+搜不到就叫不出名字，所以把关键词摊在这儿：DSH 长期记忆插件 / 记忆检索 / 语义检索 / 向量召回 / 本地离线模型 / MCP 接口 / Node 零依赖。
+
 **作者：苏苏侠** · [gitee.com/susu-the-heroine](https://gitee.com/susu-the-heroine)
 
 ---
