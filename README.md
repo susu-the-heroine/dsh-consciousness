@@ -234,3 +234,6 @@ max 更吃 token。不知道选哪个就留在 high。
 ## 许可
 
 PolyForm Noncommercial 1.0.0（SPDX：`PolyForm-Noncommercial-1.0.0`），只许非商业用。见 [LICENSE](LICENSE)。
+---
+
+**名称声明**：识海（Shihai）由 susu-the-heroine 于 2026 年 11 月起使用；本仓库与 npm 包 `dsh-consciousness2`、`shihai-mcp` 是该名称下软件的原始出处。
