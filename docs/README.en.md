@@ -16,12 +16,14 @@ Hosted memory products solve that by uploading your history. Which works until i
 
 | | |
 |---|---|
-| Fully offline | No network, no key, no account. Model and runtime ship with the package |
-| Own embedding model | Distilled dual-tower, int8 quantized, 98.9 MB. Not bge, not OpenAI embeddings |
-| Hybrid retrieval | Semantic + lexical + entity candidates, sentence-level rerank, top-5 with source quotes and dates |
-| Decays like memory | Unused items sink over time; rules and promises do not. Recoverable, never deleted |
-| Two interfaces | MCP server, and an OpenAI-compatible endpoint on `127.0.0.1:4936` |
+| Unplug the cable | No key, no account, nothing phoned home. Model and runtime ride inside the package; first boot works offline |
+| We trained the model | 98.9 MB int8 dual-tower. Not bge, not OpenAI embeddings. bge alone is 2.3 GB — the entire Shihai package is 142 MB |
+| Three-way recall | Semantic, lexical and entity candidates, reranked at sentence level. You get five memories with source quotes and dates, not a wall of cosine scores |
+| Forgets on purpose | Unused memories sink on a curve; rules and promises do not. Sunk ones are recoverable, never deleted |
 | Zero dependencies | Pure Node. No Python, no vector DB, no service to babysit |
+| Two interfaces | MCP, plus an OpenAI-compatible endpoint on `127.0.0.1:4936`. Works without DSH |
+
+The difference in one line: **every other memory layer asks you to hand your data over. Shihai never planned to leave the machine.**
 
 23 memory tools, a clickable memory graph, atomic writes with backup.
 
