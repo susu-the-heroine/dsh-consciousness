@@ -1,92 +1,75 @@
-# 识海 (Sea of Memory) — a long-term memory layer for LLM agents
+# Shihai — offline long-term memory for AI clients
 
-> Chinese-first. Zero runtime dependencies. Everything stays on your machine.
+**Your AI forgets everything between sessions. Shihai gives it a memory that lives on your machine — no cloud, no API keys, no account.**
 
-Large language models forget: when the context window closes, the conversation is gone.
-The model does not lack understanding — it lacks **yesterday**.
+An MCP server plus an OpenAI-compatible endpoint, backed by a vector model that ships inside the package. Runs on Node alone: no Python, no vector database, no daemon to keep alive.
 
-识海 is a memory layer built as a plugin for [DSH (DeepSeek Harness)](https://www.dsh.so).
-It stores memories as points that carry **time, emotion, strength, relations and edges** in one
-data model, then injects the few that matter into the next conversation.
+If your agents run where data is not allowed to leave — a hospital intranet, a bank workstation, an air-gapped lab — this is the memory layer that actually fits.
+
+## The problem
+
+Every new chat starts from zero. Decisions you made last month, constraints you explained twice, the reason you abandoned approach A: gone.
+
+Hosted memory products solve that by uploading your history. Which works until it does not — the machines that need memory most are the ones that cannot connect.
 
 ## What it does
 
-- **Write** — a memory is a point with a title, a body, a timestamp, an emotional polarity and a
-  strength value. Writing goes through one pipeline: lock → dedupe → link edges → conflict check →
-  atomic write → backup.
-- **Forget** — nothing is deleted. Points decay: untouched memories sink, and rise again when
-  recalled or re-linked. Decay parameters are tunable at runtime (no restart).
-- **Recall** — hybrid retrieval: literal / pinyin fallback / entity normalisation / FTS / vectors /
-  relation edges, then re-ranking by freshness, emotion and strength.
-- **Relations** — who promised what, and how a relationship is doing, are stored as their own
-  entities rather than as plain facts.
-- **Many seas** — each workspace, window or project can have its own isolated sea.
-- **Visual** — a star-map page (canvas) renders the sea: points, edges, emotion colours.
+| | |
+|---|---|
+| Fully offline | No network, no key, no account. Model and runtime ship with the package |
+| Own embedding model | Distilled dual-tower, int8 quantized, 98.9 MB. Not bge, not OpenAI embeddings |
+| Hybrid retrieval | Semantic + lexical + entity candidates, sentence-level rerank, top-5 with source quotes and dates |
+| Decays like memory | Unused items sink over time; rules and promises do not. Recoverable, never deleted |
+| Two interfaces | MCP server, and an OpenAI-compatible endpoint on `127.0.0.1:4936` |
+| Zero dependencies | Pure Node. No Python, no vector DB, no service to babysit |
+
+23 memory tools, a clickable memory graph, atomic writes with backup.
+
+## Benchmark
+
+Self-built Chinese retrieval benchmark (T2Ranking-derived), same machine, same protocol, 2026-11-30:
+
+| Corpus | top1 | top5 | top10 | top20 | misses in top-20 |
+|---|---|---|---|---|---|
+| 3,371 | **89.0** | 96.0 | 96.0 | 98.0 | 4 |
+| 10,000 | **82.0** | 90.5 | 94.0 | 95.5 | 9 |
+| 1,500 | **92.0** | 96.0 | 97.0 | 97.5 | 5 |
+
+Baseline: bge single-tower scores 88.5 top1 on the same 3,371-item set. Shihai fuses two of its own models by rank and lands at 89.0, in a 142 MB package.
+
+Reproduce: `node scripts/eval-t2-sizes.mjs --size=3371`
 
 ## Install
 
-It is a DSH plugin: put the package under your DSH profile and enable it.
+Standalone, for any MCP client (Claude Desktop, Cursor, custom agents):
 
-```bash
-# from a packed tarball
-dsh plugin add ./dsh-consciousness2-0.4.8.tgz
+```
+npm i -g shihai-mcp
 ```
 
-Requires Node.js only. No Python, no database server. Optional: an ONNX embedding model pack
-(`-embed` build) for the vector layer; without it, retrieval still works and says so.
+Point the client at `shihai mcp`. For OpenAI-compatible clients, use the local endpoint after the first run.
 
-## Local HTTP API (for other programs)
+As a DeepSeek Harness plugin (DSH is a desktop AI client; Shihai is its memory layer):
 
-Other programs can query the same memory without DSH:
-
-```bash
-node bin/sea-api.mjs --port 8765          # read-only, token required
-node bin/sea-api.mjs --port 8765 --allow-write
+```
+dsh plugin --profile desktop add dsh-consciousness2
 ```
 
-- Binds `127.0.0.1` only.
-- A bearer token is generated on first run at `~/.dsh/consciousness-api-token`.
-- Endpoints: `GET /health`, `GET /seas`, `POST /search`, `POST /list`, `POST /write`
-  (write only with `--allow-write`).
-- It calls the **same** tool implementations the agent uses — there is no second retriever,
-  so answers cannot diverge.
+No Python, no network at runtime. Everything the model needs is in the package.
 
-```bash
-TOKEN=$(cat ~/.dsh/consciousness-api-token)
-curl -s -X POST http://127.0.0.1:8765/search \
-  -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
-  -d '{"query":"那个脚本","limit":3}'
-```
+## Names
 
-## Scale
+- Product: **Shihai** (识海)
+- Standalone npm package: **`shihai-mcp`**
+- DSH plugin package: **`dsh-consciousness2`**
+- Repository: `dsh-consciousness`
 
-Measured locally (sandbox sea, 2,000 points, 100 queries, one machine):
+The older `dsh-consciousness` package is a redirect stub — installing it pulls the current package.
 
-| metric | value |
-| --- | --- |
-| search latency p50 | 39 ms |
-| search latency p95 | 53 ms |
-| single write p50 | 87 ms |
-| sea file size (2,000 points) | 0.40 MB |
+## Status
 
-Reproduce: `node scripts/scale-test.mjs --n 2000 --q 100 --w 20`.
+Early. One developer, one month, 13 releases, 8,000+ installs. Retrieval quality is measured rather than claimed: the numbers above are reproducible with the command given. Interfaces are not guaranteed stable across minor versions yet.
 
-## Tests
+## Feedback
 
-```bash
-node scripts/selftest-all.mjs   # 45 suites, 3xx assertions
-node scripts/regress.mjs        # 38 fixed regression cases
-node scripts/selfcheck-install.mjs  # 9 install-environment checks
-```
-
-## Honest limits
-
-- One host only (DSH) — the HTTP API above is the first step out, not a general SDK.
-- Scale verified on a single machine up to a few thousand points; no high-concurrency runs.
-- Chinese documentation only (this file is the first English summary).
-- Backups are rolling pre-write copies kept for 14 days, not portable snapshots.
-- Retrieval numbers are measured on our own test set; a public benchmark run is still pending.
-
-## Licence
-
-See `LICENSE` in the package.
+Open an [issue](https://github.com/susu-the-heroine/dsh-consciousness/issues). A question answered in public is worth more than a private thank-you.
