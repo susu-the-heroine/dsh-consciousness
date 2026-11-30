@@ -27,6 +27,19 @@ The difference in one line: **every other memory layer asks you to hand your dat
 
 23 memory tools, a clickable memory graph, atomic writes with backup.
 
+## A memory layer, not a retrieval layer
+
+Most memory addons store vectors. Shihai stores **entries** — each with a date, the original words, an emotional reading, a strength, and who it was about.
+
+- What you said in anger, what slipped out at 2am, the sentence you never finished three months ago: all of it kept verbatim, with dates.
+- Eight emotional dimensions, a mood curve, and time-since-recalled all feed the ranking. It knows which item is heavy. "What I ate" and "my father died" do not sit at the same weight.
+- Promise cards: who owed whom what, and whether it was kept. They stay open until resolved.
+- A thought pool: anything it writes down is permanent — deletable, never editable.
+- The graph holds at most 300 nodes, chosen by recall weight. Click one and you are back on that day.
+- The same thing showing up across different days consolidates into something it knows, not something you taught it.
+
+It remembers a person, not a list of rows.
+
 ## Benchmark
 
 Self-built Chinese retrieval benchmark (T2Ranking-derived), same machine, same protocol, 2026-11-30:
