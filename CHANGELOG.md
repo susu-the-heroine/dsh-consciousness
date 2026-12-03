@@ -1,3 +1,11 @@
+# 更新记录
+
+## 2026-12-03
+
+- 拆掉 bge 的最后一截：不再启动 Python 向量服务，删掉 `bgeReady` / `bgeBatch` 与 8931 口的兜底，删 `assets/embed_server.py`、`assets/embed.py`、`assets/embed/tokenizer.json`、`assets/embed/LICENSE-bge.txt`。
+- 补 `docs/模型清单.md`：三个自研 onnx 的参数、算子数、字节、SHA256，附自己验证的命令。
+- 改 `embed-onnx.js` / `inject.js` / `shihai-fuse.js` / `shihai-search.js` 里的注释：26.1 → 13.0 只量单模型纯语义那一档，不是产品效果，对外报链路分 89.5。
+
 # 0.6.1
 
 ## 只改对外简介（2026-11-28）

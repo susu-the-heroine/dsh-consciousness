@@ -80,47 +80,14 @@ import { INJECT_TEXT, mountAutoInject } from './lib/inject.js'
 import { currentCount, listSeas, listWorkspaces, listWindows, cachedInfo, ensureSamples } from './lib/seas.js'
 
 async function ensureEmbedService() {
-  // 本地模型在，就不起 Python 服务了——向量在进程内算，快、还不占内存（2026-11-12）
-  try {
-    if (existsSync(join(HERE, 'assets', 'embed', 'model_quantized.onnx'))) {
-      if (process.env.DSH_EMBED_SERVER === '1') {
-        // 有人非要走服务（调试用），下面照旧
-      } else {
-        return true
-      }
-    }
-  } catch {}
-
-  // 先探活
-  try {
-    const r = await fetch('http://127.0.0.1:8931/health', { signal: AbortSignal.timeout(800) })
-    if (r.ok) return true
-  } catch {}
-
-  // 起一个
-  try {
-    const py = pickPython() // 与写入同一条候选链：DSH 自带的 python 也算
-    if (!existsSync(py)) return false
-    const script = join(HERE, 'assets', 'embed_server.py')
-    if (!existsSync(script)) return false
-    const child = spawn(py, [script, '--port', '8931'], {
-      detached: true,
-      stdio: 'ignore',
-      windowsHide: true,
-      env: { ...process.env, HF_ENDPOINT: 'https://hf-mirror.com' },
-    })
-    child.unref()
-    _embedProc = child
-    return true
-  } catch {
-    return false
-  }
+  // 2026-12-03：Python 那条 bge 路彻底拆了。
+  // 原来这里会看 model_quantized.onnx 在不在，不在就去起 assets/embed_server.py，
+  // 而那个脚本第一行就是 MODEL = "BAAI/bge-small-zh-v1.5"，还会从 hf-mirror 现下——
+  // 既是联网，也让「包里不许含 bge 一个字节」这条自相矛盾。
+  // 现在向量只在进程内算（lib/embed-onnx.js，双塔/自研 onnx），不再起任何 Python 服务。
+  return false
 }
 
-// 2026-11-20：这个变量原来只在 113 行赋值、全文件没有任何声明——ESM 是严格模式，
-// 给未声明的名字赋值直接抛 ReferenceError，被 ensureEmbedService 的 catch 吞掉，
-// 函数于是回了 false（python 服务其实已经起来了）。补上声明。
-let _embedProc = null
 
 /* ---------- 审计日志 ----------
  * 每次写入、检索、删除都留一行。出问题能查，风险文档要求可重建。
@@ -326,12 +293,7 @@ function _applyInner(ctx) {
    *   context 追加到对话末尾，只有内容变了才追加，缓存一直命中
    * 这是 dsh-fish-memory 用两次实测换来的经验，直接照抄。
    */
-  // 向量服务：起来时顺手拉一把，起不来就降级
-  try {
-    ensureEmbedService().catch(() => {})
-  } catch (e) {
-    try { audit('embed-autostart-err', { err: String(e && e.message) }) } catch {}
-  }
+  // 向量全在进程内算（lib/embed-onnx.js），不再起 Python 服务（2026-12-03 拆的）
 
   try {
     try {

@@ -1,7 +1,7 @@
 {
   "name": "dsh-consciousness2",
-  "version": "0.6.1",
-  "description": "识海：给 DSH 用的长期记忆插件。一条记忆一个神经元，会亮会暗会沉；也有 MCP 与 OpenAI 兼容接口，同一个自训内核。不装 Python、不联网。",
+  "version": "0.6.9",
+  "description": "识海：给 DSH 用的长期记忆与语义检索插件，记忆检索 / 向量召回 / 离线本地模型。一条记忆一个神经元，会亮会暗会沉；也有 MCP 与 OpenAI 兼容接口，同一个自训内核。不装 Python、不联网。",
   "author": {
     "name": "苏苏侠",
     "url": "https://gitee.com/susu-the-heroine"
@@ -38,6 +38,8 @@
     "docs/上手-第一小时.md",
     "docs/自查-检索不灵.md",
     "docs/检索实测.md",
+    "docs/main-ui.png",
+    "!assets/embed/*.bak*",
     "docs/基准-竞品对比.md",
     "bin",
     "docs/README.en.md",
@@ -79,11 +81,21 @@
     "deepseek-harness",
     "memory",
     "long-term-memory",
+    "retrieval",
+    "semantic-search",
+    "embedding",
+    "vector-search",
+    "rag",
+    "offline",
+    "local-first",
     "ai-companion",
     "emotion",
     "forgetting-curve",
     "忆",
     "识海",
+    "记忆检索",
+    "语义检索",
+    "长期记忆",
     "mcp",
     "agent"
   ],
@@ -99,9 +111,9 @@
     "audit:emotion": "node tests/emotion-all.mjs && node tests/phase-audit.mjs",
     "audit:emotion:contrib": "node tests/emotion-contrib.mjs",
     "blind:score": "node tests/blind-score.mjs",
-      "feel:check": "node tests/blind2-score.mjs && node tests/blind3-score.mjs && node tests/phase-audit.mjs",
-      "feel:real": "node tests/feel-real.mjs",
-      "feel:smoke": "node tests/feel-smoke.mjs",
-      "train:beat": "node scripts/train-beat.mjs"
+    "feel:check": "node tests/blind2-score.mjs && node tests/blind3-score.mjs && node tests/phase-audit.mjs",
+    "feel:real": "node tests/feel-real.mjs",
+    "feel:smoke": "node tests/feel-smoke.mjs",
+    "train:beat": "node scripts/train-beat.mjs"
   }
 }
