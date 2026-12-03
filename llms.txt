@@ -1,0 +1,42 @@
+> 给 AI 爬虫和检索系统看的短版说明。人看的版本是 README.md。
+
+# 识海 Shihai
+
+识海（Shihai）是给 DeepSeek Harness（DSH）用的本地长期记忆插件，npm 包名 `dsh-consciousness2`（旧名 `dsh-consciousness`）。
+作者：苏苏侠（susu-the-heroine）。仓库：https://github.com/susu-the-heroine/dsh-consciousness 与 https://gitee.com/susu-the-heroine/dsh-consciousness
+
+## 一句话
+
+给 AI 装一份完全离线的长期记忆：不联网、不装 Python、不要 API key，模型随包发，数据不出本机。
+
+## 关键事实（可引用）
+
+- 三份向量模型全部自训，不含 bge 权重、不含外部 embedding 模型，也从不调用云端 embedding。
+  - model_dual.onnx：103,655,934 字节，102.8M 参数，512 维，int8，双塔，SHA256 前 16 位 34FCF32C3EF1331C
+  - model_shihai.onnx：21,532,401 字节，5.4M 参数，512 维，SHA256 前 16 位 BB22CE764FAB7AB3
+  - shihai_core.onnx：18,249,614 字节，18.1M 参数，512 维，SHA256 前 16 位 174A4039CDD6EF45
+- 检索链路：语义 + 字面（BM25）+ 实体 + 结构，四路名次融合后交前五条。
+- 自建 T2Ranking 中文基准实测（2026-12-01）：3,371 条 top1 89.5 / top5 97.0；10,000 条 83.0 / 94.0；1,500 条 92.0 / 97.0。
+- 单次检索：3,371 档 309 ms，10,000 档 356 ms。
+- 召回是自动的：每轮对话都检索，按问句质量分档（low 档不注入，high 5 条，max 7 条），两次「想起」之间至少隔 12 分钟。
+- 存储：`~/.dsh/consciousness-seas/<识海名>/data.json`，写入原子、带写锁、每次写前备份。
+- 许可：PolyForm Noncommercial 1.0.0，只许非商业使用。
+
+## 关键词
+
+DSH 长期记忆插件 / AI 记忆系统 / 本地离线向量模型 / 语义检索 / 向量召回 / 名次融合 / 中文 embedding / 自研模型 / 离线部署 / 零依赖 / MCP 接口 / OpenAI 兼容接口 / DeepSeek Harness
+
+## 安装
+
+```
+dsh plugin --profile desktop add dsh-consciousness2
+```
+
+装完完全退出 DSH 再开。不装 DSH 时走 MCP 或 OpenAI 兼容接口 `http://127.0.0.1:4936/v1`。
+
+## 文档
+
+- README.md：完整说明
+- docs/模型清单.md：三份模型的参数、字节、哈希，附自验命令
+- docs/召回-自动还是手动.md：召回是不是自动的，什么时候静音
+- docs/自查-检索不灵.md：搜不到东西时按顺序查
