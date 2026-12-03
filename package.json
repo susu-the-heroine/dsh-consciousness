@@ -1,6 +1,6 @@
 {
   "name": "dsh-consciousness2",
-  "version": "0.6.9",
+  "version": "0.6.11",
   "description": "识海：给 DSH 用的长期记忆与语义检索插件，记忆检索 / 向量召回 / 离线本地模型。一条记忆一个神经元，会亮会暗会沉；也有 MCP 与 OpenAI 兼容接口，同一个自训内核。不装 Python、不联网。",
   "author": {
     "name": "苏苏侠",
