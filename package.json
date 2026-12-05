@@ -1,6 +1,6 @@
 {
   "name": "dsh-consciousness2",
-  "version": "0.6.11",
+  "version": "0.7.1",
   "description": "识海：给 DSH 用的长期记忆与语义检索插件，记忆检索 / 向量召回 / 离线本地模型。一条记忆一个神经元，会亮会暗会沉；也有 MCP 与 OpenAI 兼容接口，同一个自训内核。不装 Python、不联网。",
   "author": {
     "name": "苏苏侠",
@@ -21,6 +21,7 @@
     "selfupdate.mjs",
     "README.md",
     "README.en.md",
+    "llms.txt",
     "INSTALL.md",
     "install.ps1",
     "CHANGELOG.md",
@@ -30,21 +31,22 @@
     "LICENSE.md",
     "COPYING",
     "lib",
+    "core",
+    "server",
     "scripts/count.mjs",
     "docs/安装-离线包.md",
     "docs/自己验一遍.md",
     "docs/项目说明.md",
-    "docs/发版清单.md",
     "docs/上手-第一小时.md",
     "docs/自查-检索不灵.md",
     "docs/检索实测.md",
     "docs/main-ui.png",
     "!assets/embed/*.bak*",
-    "docs/基准-竞品对比.md",
     "bin",
     "docs/README.en.md",
     "docs/接口-本机HTTP.md",
     "bin/sea-check.mjs",
+    "bin/sea-export.mjs",
     "docs/自检-人味.md",
     "docs/人味-通用30问.md",
     "docs/装完怎么自己验.md",
@@ -104,7 +106,9 @@
   },
   "bin": {
     "sea-api": "bin/sea-api.mjs",
-    "sea-check": "bin/sea-check.mjs"
+    "sea-check": "bin/sea-check.mjs",
+    "sea-export": "bin/sea-export.mjs",
+    "shihai": "bin/shibai.mjs"
   },
   "scripts": {
     "audit:parity": "node scripts/parity-inventory.mjs && node scripts/parity-audit.mjs",
