@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>识海 · 苏苏侠</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>识海 · 识海</title>
 <style>
 :root{
   --bg0:#05070b; --bg1:#0a0e16;
@@ -653,7 +653,7 @@ body.demo #expAll,body.demo #expSnap,body.demo #impBtn{display:none!important}
 <div id="stat"></div>
 
 <div id="grain"></div>
-<div id="top"><h1>识海</h1><div style="font-size:10px;letter-spacing:.18em;color:#4a6683;margin-top:5px">苏苏侠</div><div class="s" id="s"></div></div>
+<div id="top"><h1>识海</h1><div style="font-size:10px;letter-spacing:.18em;color:#4a6683;margin-top:5px">识海</div><div class="s" id="s"></div></div>
 <div id="snapNote" style="display:none;position:fixed;left:34px;bottom:34px;z-index:4;
   font-size:10.5px;letter-spacing:.06em;color:#41586f;line-height:1.8">
   这是一个 AI 的记忆球 · 每一颗是一条（今日摄入）<br>点神经看全文，搜一句它会自己亮
@@ -767,7 +767,7 @@ body.demo #expAll,body.demo #expSnap,body.demo #impBtn{display:none!important}
   <h3>识海 · 使用指南</h3>
   <p style="color:#c8b282">每开一个新窗口，先跟它说一句「查一下识海」——识海不会自己进上下文，你叫它查，它才算记得住。</p>
 
-  <p><b>这里是什么</b><br>一条记忆，一个神经元。两个球：左边 DeepSeek 是旧的（冻结的），右边 DeepSeek Harness 是新的（会长）。</p>
+  <p><b>这里是什么</b><br>一条记忆，一个神经元。全部记忆聚成一颗球，球心的名字是你自己起的；装了识胎，名字随时跟它走。</p>
 
   <p><b>怎么转</b><br>按住拖，滚轮拉近。转乱了、拉太近了，双击空白处一键回正。右下「Aa」开关所有飘着的标题，旁边「⏱」看帧率。</p>
 
@@ -1937,6 +1937,19 @@ function strengthOf(p){
   return Math.max(DECAY_FLOOR, Math.min(1.12, v));
 }
 
+// 2026-12-08 双球合一，且抛弃"球"本身：每条神经按固定种子随机落点，
+// 方向均匀、半径 cbrt 均匀，填满器官中心 (OCX,OCY,OCZ) 周围半径 R 的空间。
+// 种子固定：刷新不跳位，也不再有 ds/dsh 两堆之分。
+(function _mergeEras(){ const OCX=-0.08, OCY=-0.48, OCZ=-0.16, R=2.5;
+  let s=20261208;
+  const rnd=function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; };
+  const P=(DATA.points||[]);
+  for(let i=0;i<P.length;i++){ const p=P[i];
+    const theta=2*Math.PI*rnd(), phi=Math.acos(2*rnd()-1), rad=R*Math.cbrt(rnd());
+    p.x=OCX+rad*Math.sin(phi)*Math.cos(theta);
+    p.y=OCY+rad*Math.sin(phi)*Math.sin(theta);
+    p.z=OCZ+rad*Math.cos(phi);
+  } })();
 const pts = DATA.points, edges = DATA.edges, N = pts.length;
 
 /* ---------- 自发性联想 ----------
@@ -3896,15 +3909,14 @@ for(const era of ['ds','dsh']) for(const k in NAME){
                  y:list.reduce((a,p)=>a+p.y,0)/list.length,
                  z:list.reduce((a,p)=>a+p.z,0)/list.length});
 }
-const BALL_X = {ds:-1.8, dsh:1.9};   // 空球时也要有个位置，不然名字没处挂
-const balls = ['ds','dsh'].map(era=>{
-  const list = pts.filter(p=>(p.era||'ds')===era);
-  if(!list.length) return {era, n:0, name:ERA_NAME[era], x:BALL_X[era], y:0, z:0};
-  return {era, n:list.length, name:ERA_NAME[era],
-          x:list.reduce((a,p)=>a+p.x,0)/list.length,
-          y:list.reduce((a,p)=>a+p.y,0)/list.length,
-          z:list.reduce((a,p)=>a+p.z,0)/list.length};
-});
+// 2026-12-08 双球合一：ds/dsh 只是记忆来源标签，全部聚成一颗球。
+// 球心名字由用户设定；装了识胎就随时跟识胎的身份走。
+// 球心落点 = 四个器官（心、肺、肝、杏仁核）的正中心，不再跟记忆点均值漂。
+const BALL_X = {ds:0, dsh:0};
+const balls = [{
+  era:'one', n:pts.length, name:'识海',
+  x:-0.08, y:-0.48, z:-0.16
+}];
 
 /* ---------- 冷记忆聚合 ----------
  * 只折「同一种类 + 强度已经掉到 0.35 以下」的那批；近期用过的、重要的、金圈的一律不折。
@@ -4719,17 +4731,16 @@ function frame(){
   ctx.textAlign='center'; ctx.lineJoin='round';
   if(!MINI) for(const b of balls){
     const q=proj(b);
-    const isDSH=b.era==='dsh';
     const up=Math.max(.5,q.k);
     ctx.globalAlpha=Math.max(0,Math.min(.95,.85-b.z*.05));
     ctx.font='22px "Noto Serif SC","Source Han Serif SC","SimSun",serif';
     ctx.strokeStyle='rgba(2,4,8,.92)'; ctx.lineWidth=5;
-    ctx.fillStyle=isDSH?'#d8c194':'#93b6d8';
+    ctx.fillStyle='#d8c194';
     ctx.strokeText(b.name, q.x, q.y-104*up);
     ctx.fillText(b.name, q.x, q.y-104*up);
     ctx.font='11px "Microsoft YaHei",sans-serif';
     ctx.lineWidth=4;
-    ctx.fillStyle=isDSH?'rgba(208,186,140,.82)':'rgba(147,182,216,.82)';
+    ctx.fillStyle='rgba(208,186,140,.82)';
     ctx.strokeText(b.n+' 条记忆', q.x, q.y-84*up);
     ctx.fillText(b.n+' 条记忆', q.x, q.y-84*up);
     ctx.globalAlpha=1;
@@ -4959,8 +4970,10 @@ document.getElementById('legend').innerHTML =
         method:'POST', headers:{'content-type':'application/json'},
         body:JSON.stringify({sea:del.getAttribute('data-del')})
       }).then(function(r){return r.json();}).then(function(j){
-        if(j&&j.ok) location.href='/consciousness';
-        else del.textContent='删失败';
+        if(j&&j.ok){ location.href='/consciousness'; return; }
+        // 2026-12-05：后端会说「别的窗口还开着，数据没动」——别只回「删失败」，把原因给他看
+        del.textContent='删失败';
+        if(j&&j.error) msg(String(j.error));
       }).catch(function(){ del.textContent='接口没通'; });
       return;
     }
@@ -5862,7 +5875,7 @@ if(/(?:^|[?&])demo=1/.test(location.search)){
 </style>
 <div id="bodyMask">
   <div class="bw">
-    <div class="bh"><h1>大肥鱼 · <b>身体</b></h1><div id="bdStrip" style="flex:1;display:flex;gap:18px;align-items:baseline;font:11px 'Microsoft YaHei',sans-serif;color:#8fb6d8;margin-left:18px"><span id="bdState">状态 · —</span><span id="bdS1">疲惫 —</span><span id="bdS2">压力 —</span><span id="bdS3">兴奋 —</span><span id="bdS4">火气 —</span><span id="bdS5" style="color:#6f93b3">—</span></div><div class="bx" id="bodyClose">×</div></div>
+    <div class="bh"><h1>识海 · <b>身体</b></h1><div id="bdStrip" style="flex:1;display:flex;gap:18px;align-items:baseline;font:11px 'Microsoft YaHei',sans-serif;color:#8fb6d8;margin-left:18px"><span id="bdState">状态 · —</span><span id="bdS1">疲惫 —</span><span id="bdS2">压力 —</span><span id="bdS3">兴奋 —</span><span id="bdS4">火气 —</span><span id="bdS5" style="color:#6f93b3">—</span></div><div class="bx" id="bodyClose">×</div></div>
     <div class="bg2">
       <div class="bc c4"><h2>心搏 · 循环核心</h2><div class="big" id="bdEnergy">—</div><div class="sub" id="bdMood">…</div><canvas id="bdEcg"></canvas></div>
       <div class="bc c4"><h2>消化道 · 摄入到排空</h2><canvas id="bdGut" style="height:84px;flex:none"></canvas><div class="big" id="bdAte">—</div><div class="sub" id="bdAteSub">条记忆</div></div>
@@ -7149,6 +7162,34 @@ setInterval(function(){ try{ if(window.__LIB_REBUILD) window.__LIB_REBUILD(); }c
   document.addEventListener('DOMContentLoaded', mount);
   setInterval(mount, 1200);
   document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&mask){ mask.classList.remove('on'); if(timer){clearInterval(timer);timer=null;} } });
+})();
+</script>
+<script>
+// 2026-12-08 球心名字：用户设定（识海 meta.name）打底，识胎身份一在就跟它走。
+(function(){
+  var qs = new URLSearchParams(location.search);
+  var seaId = qs.get('id') || 'main';
+  function applyName(n){
+    n = String(n||'').trim();
+    if(!n) return;
+    try{ balls[0].name = n; }catch(e){}
+    var h = document.querySelector('#top h1');
+    if(h && n.length <= 12) h.textContent = n;
+  }
+  fetch('/consciousness/seas', {cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    var seas = Array.isArray(j) ? j : (j && j.seas) || [];
+    var cur = null;
+    for(var i=0;i<seas.length;i++){ if(String(seas[i].id||seas[i].name)===seaId){ cur=seas[i]; break; } }
+    if(!cur && seas.length) cur = seas[0];
+    if(cur && cur.name) applyName(cur.name);
+  }).catch(function(){});
+  function pollShitai(){
+    fetch('http://127.0.0.1:7719/identity', {cache:'no-store'}).then(function(r){return r.json()}).then(function(id){
+      if(id && id.name) applyName(id.name);
+    }).catch(function(){});
+  }
+  pollShitai();
+  setInterval(pollShitai, 10000);
 })();
 </script>
 </body></html>
