@@ -319,3 +319,6 @@ PolyForm Noncommercial 1.0.0（SPDX：`PolyForm-Noncommercial-1.0.0`），只许
 ---
 
 **名称声明**：识海（Shihai）由 susu-the-heroine 于 2026 年 11 月起使用；本仓库与 npm 包 `dsh-consciousness2`、`shihai-mcp` 是该名称下软件的原始出处。
+## 兼容 DSH 0.3.0
+
+已实测：DSH 0.3.0-rc.1 上 19/19 工具全部通过、`/consciousness` 返回 200，不需要改代码。DSH 0.2.2 ~ 0.3.0 都能装。
