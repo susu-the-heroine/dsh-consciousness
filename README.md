@@ -1,5 +1,12 @@
 # 识海 Shihai
 
+[![version](https://img.shields.io/badge/version-0.7.6-green)](https://www.npmjs.com/package/dsh-consciousness2)
+[![dsh](https://img.shields.io/badge/DSH-0.2.2%20~%200.3.0-blue)](https://github.com/deepseek-ai/deepseek-harness)
+[![offline](https://img.shields.io/badge/100%25%20offline-no%20network-orange)](#)
+[![no-python](https://img.shields.io/badge/no%20python-pure%20node-9cf)](#)
+[![mcp](https://img.shields.io/badge/MCP%20%2B%20OpenAI--compatible-8A2BE2)](#)
+[![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-lightgrey)](./LICENSE)
+
 **给 AI 装一份完全离线的长期记忆。装完断网也能查，数据一个字都不出你这台机器。**
 
 ![识海演示：记忆星图与检索](docs/demo.gif)
