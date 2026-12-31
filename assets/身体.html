@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>身体 · 大肥鱼</title>
+<title>身体 · 识海</title>
 <style>
   :root{
     --bg:#05080f; --panel:rgba(10,16,26,.92); --line:rgba(110,165,215,.22);
@@ -36,7 +36,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>大肥鱼 · <b>身体</b> <span class="muted">/ 识海之外的另一半</span></h1>
+  <h1>识海 · <b>身体</b> <span class="muted">/ 识海之外的另一半</span></h1>
   <div class="grid" id="grid">
     <div class="card c4"><h2>心脏</h2><div class="big" id="energy">—</div><div class="sub" id="mood">读取中…</div></div>
     <div class="card c4"><h2>胃 · 今天吃进</h2><div class="big" id="ate">—</div><div class="sub" id="ateSub">条记忆</div></div>
@@ -65,6 +65,8 @@
     return '<div class="bar"><i style="width:' + v + '%;background:' + color + '"></i></div>';
   }
 
+  // 2026-12-26：以前只拉一次，页面开着情绪永远不更新；现在 30 秒轮询。
+  function load(){
   fetch('/consciousness/body-data?id=' + encodeURIComponent(SEA), { cache: 'no-store' })
     .then(r => r.json())
     .then(j => {
@@ -120,6 +122,9 @@
         '<div class="sub">排泄只做两件事：降级、收起。真删永远单独一步，得有人按。</div>';
     })
     .catch(e => { $('mood').textContent = '请求失败：' + e.message; });
+  }
+  load();
+  setInterval(load, 30000);
 })();
 </script>
 </body>

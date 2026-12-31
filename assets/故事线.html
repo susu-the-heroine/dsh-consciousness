@@ -3,150 +3,270 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>故事线 · 识海 · 苏苏侠</title>
+<title>故事线 · 识海</title>
 <style>
-:root{--ink:#cfe2f5;--dim:#5f7d99;--line:rgba(120,180,240,.1);--gold:#c8b282}
+:root{--ink:#cfe2f5;--dim:#5f7d99;--line:rgba(120,180,240,.1);--gold:#c8b282;--warm:#e0a060;--cold:#8a7ab8;--ok:#7fd0a4;--bad:#e08a8a}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{background:radial-gradient(1400px 900px at 50% -12%,#0a1220 0%,#03060b 60%,#010306 100%);
   color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:90px}
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:96px}
 
-#wrap{max-width:900px;margin:0 auto;padding:56px 30px 40px}
-
+#wrap{max-width:940px;margin:0 auto;padding:56px 30px 40px}
 h1{margin:0 0 6px;font-size:20px;font-weight:500;letter-spacing:.34em;color:#f0ead9;
   font-family:"Noto Serif SC","Source Han Serif SC","SimSun",serif;
   text-shadow:0 0 34px rgba(200,178,130,.22)}
-.sub{font-size:10.5px;letter-spacing:.24em;color:#3f6386;margin-bottom:30px}
+.sub{font-size:10.5px;letter-spacing:.12em;color:#3f6386;margin-bottom:26px;line-height:1.8}
+.pill{display:inline-block;font-size:9px;letter-spacing:.12em;padding:2px 7px;border-radius:999px;
+  border:1px solid rgba(120,180,240,.22);color:#7fa4c4;margin-left:6px;vertical-align:middle}
+.pill.ok{color:var(--ok);border-color:rgba(127,208,164,.35)}
+.pill.bad{color:var(--bad);border-color:rgba(224,138,138,.4)}
+.pill.by{color:var(--gold);border-color:rgba(200,178,130,.35)}
+.pill.then{color:#9fb6cb;border-color:rgba(159,182,203,.28)}
+.pill.change{color:#f0c98a;border-color:rgba(240,201,138,.4)}
 
-/* 统计 */
-.stats{display:flex;gap:30px;margin-bottom:34px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:30px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .stats .st{display:flex;flex-direction:column;gap:5px}
 .stats .st .n{font-size:19px;color:var(--gold);letter-spacing:.04em;font-variant-numeric:tabular-nums}
-.stats .st .k{font-size:9px;letter-spacing:.26em;color:#3f6386}
+.stats .st .k{font-size:9px;letter-spacing:.2em;color:#3f6386}
 
-/* 阶段 */
-.era{margin-bottom:38px}
-.era-h{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-.era-h .d{font-size:11px;letter-spacing:.18em;color:#6d8aa8;white-space:nowrap}
-.era-h .l{flex:1;height:1px;
-  background:linear-gradient(90deg,rgba(120,180,240,.24),rgba(120,180,240,.02))}
-.era-h .c{font-size:9px;letter-spacing:.16em;color:#3f6386}
+.sec{margin-bottom:34px}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.sec-h .t{font-size:12px;letter-spacing:.14em;color:#c9d9e9}
+.sec-h .c{font-size:9.5px;letter-spacing:.1em;color:#3f6386}
+.sec-h .l{flex:1;height:1px;background:linear-gradient(90deg,rgba(120,180,240,.22),rgba(120,180,240,.02))}
+.note{font-size:10px;line-height:1.9;color:#4a6683;letter-spacing:.04em}
 
-/* 一条 */
-.it{display:flex;gap:14px;padding:9px 12px;border-radius:8px;position:relative;
-  transition:background .16s}
+/* 章节 */
+.era{margin-bottom:30px}
+.era-h{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.era-h .d{font-size:11.5px;letter-spacing:.1em;color:#c8d8e8;white-space:nowrap}
+.era-h .l{flex:1;height:1px;background:linear-gradient(90deg,rgba(120,180,240,.24),rgba(120,180,240,.02))}
+.era-h .c{font-size:9px;letter-spacing:.12em;color:#3f6386;white-space:nowrap}
+.era-sum{font-size:9.5px;color:#36536e;letter-spacing:.06em;margin:-4px 0 10px 2px}
+
+.it{display:flex;gap:12px;padding:9px 12px;border-radius:8px;position:relative;transition:background .16s}
 .it:hover{background:rgba(40,80,120,.1)}
-.it .dot{width:5px;height:5px;border-radius:50%;margin-top:7px;flex:none;background:#3f6f9a;
-  position:relative}
-.it .dot::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:26px;
-  background:rgba(120,180,240,.1);transform:translateX(-50%)}
+.it .dot{width:5px;height:5px;border-radius:50%;margin-top:7px;flex:none;background:#3f6f9a;position:relative}
+.it .dot::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:28px;background:rgba(120,180,240,.1);transform:translateX(-50%)}
 .it:last-child .dot::after{display:none}
-.it.warm .dot{background:#e0a060;box-shadow:0 0 7px rgba(224,160,96,.6)}
-.it.cold .dot{background:#8a7ab8;box-shadow:0 0 7px rgba(138,122,184,.6)}
+.it.change .dot{background:var(--warm);box-shadow:0 0 8px rgba(224,160,96,.65)}
 .it.gold .dot{background:var(--gold);box-shadow:0 0 8px rgba(200,178,130,.75)}
+.it.insight .dot{background:#7fd0a4;box-shadow:0 0 8px rgba(127,208,164,.55)}
+.it.cold .dot{background:var(--cold);box-shadow:0 0 7px rgba(138,122,184,.6)}
 .it .main{flex:1;min-width:0}
-.it .t{font-size:12.5px;color:#b0c8de;line-height:1.55}
-.it .t .star{color:var(--gold);margin-right:5px}
-.it .m{font-size:9.5px;color:#36536e;letter-spacing:.1em;margin-top:3px}
-.it .m .k{color:#4f7399}
-.it .day{font-size:9.5px;color:#2f4a66;flex:none;width:56px;text-align:right;
-  font-variant-numeric:tabular-nums;padding-top:2px}
+.it .t{font-size:12.5px;color:#b8cee2;line-height:1.6}
+.it .t .from{color:#8fa9c0}
+.it .t .arrow{color:var(--warm);padding:0 5px}
+.it .t .to{color:#dbe8f4}
+.it .m{font-size:9.5px;color:#456481;letter-spacing:.04em;margin-top:4px;line-height:1.75}
+.it .m .k{color:#6f90ad}
+.it .m .anchor{color:#7fa4c4}
+.it .day{font-size:9.5px;color:#3b5874;flex:none;min-width:62px;text-align:right;font-variant-numeric:tabular-nums;padding-top:3px;line-height:1.5}
+.it .day small{display:block;font-size:8.5px;color:#2f4a66}
 
-.empty{padding:70px 20px;text-align:center;color:#2f4a66;font-size:12px;line-height:2.2;
-  letter-spacing:.1em}
+.chg{border:1px solid rgba(224,160,96,.16);background:rgba(224,160,96,.045);border-radius:9px;padding:10px 13px;margin-bottom:9px}
+.chg .h{font-size:9px;letter-spacing:.12em;color:#c79a64;margin-bottom:5px}
+.chg .line{font-size:12px;line-height:1.75;color:#c6d7e7}
+.chg .line .old{color:#9fb6cb}
+.chg .line .new{color:#f0d5ae}
+.chg .line .ar{color:var(--warm);padding:0 6px}
+.chg .why{font-size:9.5px;color:#5f7d99;line-height:1.8;margin-top:4px;letter-spacing:.02em}
+.chg .why b{font-weight:500;color:#87a6c2}
 
-.foot{position:fixed;left:0;right:0;bottom:0;padding:14px 30px;
-  background:linear-gradient(180deg,transparent,rgba(2,5,10,.94) 42%);
-  display:flex;align-items:center;gap:16px;max-width:900px;margin:0 auto}
-.foot .note{font-size:10px;color:#2f4a66;letter-spacing:.06em;flex:1}
-.foot a{font-size:10.5px;color:#4f7399;text-decoration:none;letter-spacing:.1em;
-  border-bottom:1px solid rgba(120,180,240,.16);padding-bottom:1px}
+.meaning{border-left:2px solid rgba(127,208,164,.45);padding:6px 0 6px 12px;margin-bottom:10px}
+.meaning .txt{font-size:12px;line-height:1.75;color:#c0d3e4}
+.meaning .meta{font-size:9.5px;color:#4f6f8b;line-height:1.8;margin-top:3px}
+.oldview{border-left:2px solid rgba(159,182,203,.35);padding:6px 0 6px 12px;margin-bottom:10px}
+.oldview .txt{font-size:12px;line-height:1.75;color:#a9bccf}
+.oldview .meta{font-size:9.5px;color:#4f6f8b;line-height:1.8;margin-top:3px}
+.unres{border-left:2px solid rgba(138,122,184,.45);padding:6px 0 6px 12px;margin-bottom:8px;font-size:11.5px;line-height:1.75;color:#b6b0ce}
+
+.empty{padding:22px 14px;color:#456481;font-size:11.5px;line-height:2;letter-spacing:.05em}
+.empty.big{padding:60px 20px;text-align:center;color:#2f4a66}
+
+.foot{position:fixed;left:0;right:0;bottom:0;padding:12px 30px;background:linear-gradient(180deg,transparent,rgba(2,5,10,.96) 42%);
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:940px;margin:0 auto}
+.foot .note{font-size:9.5px;color:#36536e;letter-spacing:.04em;flex:1;min-width:180px;line-height:1.6}
+.foot a{font-size:10.5px;color:#4f7399;text-decoration:none;letter-spacing:.1em;border-bottom:1px solid rgba(120,180,240,.16);padding-bottom:1px}
 .foot a:hover{color:#8fc0e6;border-color:rgba(120,180,240,.4)}
-.foot button{background:rgba(16,32,48,.6);border:1px solid rgba(120,180,240,.2);
-  color:#8fb3d4;border-radius:8px;padding:7px 16px;font-size:11px;cursor:pointer;
-  font-family:inherit;letter-spacing:.08em;transition:all .16s}
+.foot button{background:rgba(16,32,48,.6);border:1px solid rgba(120,180,240,.2);color:#8fb3d4;border-radius:8px;padding:6px 13px;font-size:10.5px;cursor:pointer;
+  font-family:inherit;letter-spacing:.06em;transition:all .16s}
 .foot button:hover{background:rgba(24,52,74,.82);border-color:rgba(120,180,240,.42);color:#d9efff}
 .foot button.on{background:rgba(26,90,110,.5);border-color:rgba(90,190,220,.4);color:#a8e0f2}
+@media(max-width:640px){#wrap{padding:34px 16px 30px}.stats{gap:16px;flex-wrap:wrap}.it .day{min-width:50px}.foot{padding:10px 16px}}
 </style>
 </head>
 <body>
 <div id="wrap">
   <h1>故事线</h1>
-  <div class="sub">她这一路 <b>·</b> 按时间排，一个月一段</div>
-  <div style="font-size:10px;letter-spacing:.18em;color:#4a6683;margin-top:4px">苏苏侠</div>
-
+  <div class="sub">她这一路 · 按<b>事件日</b>排，按<b>自然月</b>分章（不再 30 天年表）<br>
+    只读派生 · 每条带锚 · 旧→新只走链/factKey · 不编动机 · 不自动注入</div>
   <div class="stats">
-    <div class="st"><span class="n" id="sTotal">—</span><span class="k">条主线</span></div>
-    <div class="st"><span class="n" id="sEra">—</span><span class="k">个阶段</span></div>
+    <div class="st"><span class="n" id="sTotal">—</span><span class="k">主线（≤40）</span></div>
+    <div class="st"><span class="n" id="sEra">—</span><span class="k">章节</span></div>
+    <div class="st"><span class="n" id="sChange">—</span><span class="k">旧→新</span></div>
+    <div class="st"><span class="n" id="sMeaning">—</span><span class="k">意义</span></div>
+    <div class="st"><span class="n" id="sOld">—</span><span class="k">旧看法</span></div>
     <div class="st"><span class="n" id="sSpan">—</span><span class="k">跨度</span></div>
   </div>
-
-  <div id="body"><div class="empty">在读……</div></div>
+  <div id="audit"></div>
+  <div id="body"><div class="empty big">在读……</div></div>
 </div>
 
 <div class="foot">
-  <span class="note" id="note">★ 是里程碑（核心层）</span>
+  <span class="note" id="note">只读 · 不是证据 · 不自动注入 / 不自动晋升</span>
   <a href="/consciousness" id="back">← 回识海</a>
+  <button id="mode">看完整视图</button>
   <button id="withDream">带上梦</button>
 </div>
 
 <script>
 const SEA = (function(){ try { return new URL(location.href).searchParams.get('id') || 'main' } catch(e){ return 'main' } })();
 let DREAM = false;
+let MODE = 'changes';
 
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
 function readJson(r){
   if(!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
   return r.text().then(t => { if(!t) throw new Error('空响应'); return JSON.parse(t); });
 }
-function dayOf(ts){
-  const d = new Date(ts);
-  return (d.getMonth()+1) + '月' + d.getDate() + '日';
-}
 function fmtSpan(days){
+  if(!days) return '—';
   if(days < 30) return days + ' 天';
   if(days < 365) return Math.round(days / 30) + ' 个月';
   return (days / 365).toFixed(1) + ' 年';
 }
-
+function anchorsOf(x){
+  const ids = (x && (x.anchors || x.evidenceIds)) || [];
+  const raws = (x && x.rawRefs) || [];
+  const bits = [];
+  if(ids.length) bits.push(ids.map(id => '#' + Number(id)).join('、'));
+  for(const r of raws.slice(0,2)) bits.push('raw ' + r.file + ':' + r.line + (r.source === 'memory' ? '(落档)' : ''));
+  return bits.length ? bits.join(' · ') : '（无锚，不该出现）';
+}
+function pill(text, cls){ return '<span class="pill ' + (cls || '') + '">' + esc(text) + '</span>'; }
+function eventHtml(e){
+  const cls = 'it' + (e.change ? ' change' : e.gold ? ' gold' : e.type === 'insight' ? ' insight' : '');
+  if(e.type === 'change'){
+    return '<div class="' + cls + '"><span class="dot"></span><div class="main">'
+      + '<div class="t"><span class="from">' + esc(e.oldTitle) + '</span><span class="arrow">→</span><span class="to">' + esc(e.newTitle) + '</span></div>'
+      + '<div class="m">' + pill('旧→新', 'change') + pill(e.changeLabel || '') + pill(e.oldLabel || '当时') + pill(e.newLabel || '现在') + '</div>'
+      + '<div class="m"><span class="k">为什么：</span>' + esc(e.why || '没记到原因（不编）') + ' <span class="k">· 依据：</span>' + esc((e.bases || []).join('+')) + ' <span class="k">· 锚：</span><span class="anchor">' + esc(e.anchorLabel || anchorsOf(e)) + '</span></div>'
+      + '</div><span class="day">' + esc((e.newDate || e.learnedDate || '—').slice(5)) + '<small>旧→新</small></span></div>';
+  }
+  if(e.type === 'insight'){
+    const isMine = e.by === '我猜';
+    return '<div class="' + cls + '"><span class="dot"></span><div class="main">'
+      + '<div class="t">' + pill(e.by || '我猜', 'by') + ' ' + esc(e.title) + '</div>'
+      + '<div class="m">' + esc(e.timeLabel || (e.learnedDate ? '记于 ' + e.learnedDate : '记于时间没记准')) + ' <span class="k">· 锚：</span><span class="anchor">' + esc(e.anchorLabel || anchorsOf(e)) + '</span>' + (isMine ? ' <span class="k">· 我推的，不是事实</span>' : ' <span class="k">· 他的原话，仍不是事实清单</span>') + '</div>'
+      + '</div><span class="day">' + esc((e.learnedDate || '—').slice(5)) + '<small>记于</small></span></div>';
+  }
+  const day = e.eventDate || e.learnedDate || '';
+  const tag = e.gold ? '★ ' : '';
+  return '<div class="' + cls + '"><span class="dot"></span><div class="main">'
+    + '<div class="t">' + tag + esc(e.title) + '</div>'
+    + '<div class="m">' + esc(e.timeLabel || '') + ' <span class="k">· 锚：</span><span class="anchor">' + esc(e.anchorLabel || anchorsOf(e)) + '</span>'
+    + ((e.tags || []).length ? ' <span class="k">· ' + esc(e.tags.join(' / ')) + '</span>' : '') + '</div>'
+    + '</div><span class="day">' + esc(day ? day.slice(5) : '—') + '<small>' + (e.eventDate ? '事在' : (e.learnedDate ? '记于' : '没记准')) + '</small></span></div>';
+}
+function changeHtml(c){
+  return '<div class="chg">'
+    + '<div class="h">' + pill(c.changeLabel || '旧→新', 'change') + ' ' + esc((c.bases || []).join(' + ')) + '</div>'
+    + '<div class="line"><span class="old">' + esc(c.oldTitle) + '</span> <span class="pill then">' + esc(c.oldLabel) + '</span>'
+    + '<span class="ar">→</span><span class="new">' + esc(c.newTitle) + '</span> <span class="pill by">' + esc(c.newLabel) + '</span></div>'
+    + '<div class="why"><b>为什么：</b>' + esc(c.why || '没记到原因（不编）') + '　<b>锚：</b>' + esc(c.anchorLabel || anchorsOf(c)) + '</div>'
+    + '</div>';
+}
 function render(j){
   const body = document.getElementById('body');
-  const eras = (j && j.eras) || [];
-  const all = eras.reduce((s, e) => s + (e.items || []).length, 0);
-  document.getElementById('sTotal').textContent = all;
-  document.getElementById('sEra').textContent = eras.length;
-  document.getElementById('sSpan').textContent = j && j.spanDays ? fmtSpan(j.spanDays) : '—';
+  const events = j.events || [];
+  const chapters = j.chapters || [];
+  const changes = j.changes || [];
+  const meanings = j.meanings || [];
+  const oldViews = j.oldViews || [];
+  document.getElementById('sTotal').textContent = events.length + '/' + ((j.stats && j.stats.max) || 40);
+  document.getElementById('sEra').textContent = chapters.length;
+  document.getElementById('sChange').textContent = changes.length;
+  document.getElementById('sMeaning').textContent = meanings.length;
+  document.getElementById('sOld').textContent = oldViews.length;
+  document.getElementById('sSpan').textContent = j.span ? fmtSpan(j.span.days) : '—';
+  const a = j.audit || {};
+  document.getElementById('audit').innerHTML = '<div class="note" style="margin-bottom:18px">'
+    + (a.ok ? pill('审计 PASS', 'ok') : pill('审计 FAIL', 'bad'))
+    + ' 锚 ' + events.filter(e => (e.anchors || []).length).length + '/' + events.length
+    + ' · 旧→新有锚 ' + changes.filter(c => (c.anchors || []).length).length + '/' + changes.length
+    + ' · 两说未决 ' + (j.unresolved || []).length + ' 对'
+    + (j.stats && j.stats.undated ? ' · 时间没记准 ' + j.stats.undated + ' 条' : '')
+    + '</div>';
 
-  if(!eras.length){
-    body.innerHTML = '<div class="empty">还没有主线。<br>核心层的记忆攒起来，这里就有东西了。</div>';
+  if(!events.length && !meanings.length && !oldViews.length){
+    body.innerHTML = '<div class="empty big">还没有可串成线的记录。<br>等核心记忆/事件日攒起来，这里就有东西了。</div>';
     return;
   }
+  const byKey = new Map(events.map(e => [e.key, e]));
+  const shown = new Set();
+  let html = '';
 
-  body.innerHTML = eras.map(e => {
-    const items = (e.items || []).map(it => {
-      const pol = Number(it.polarity) || 0;
-      const cls = 'it' + (it.layer === 'core' ? ' gold' : (pol > 0.2 ? ' warm' : (pol < -0.2 ? ' cold' : '')));
-      return '<div class="' + cls + '">'
-        + '<span class="dot"></span>'
-        + '<div class="main">'
-        +   '<div class="t">' + (it.layer === 'core' ? '<span class="star">★</span>' : '')
-        +     String(it.title || '').replace(/</g,'&lt;') + '</div>'
-        +   '<div class="m"><span class="k">' + (it.kind || 'fact') + '</span>'
-        +     (it.entities && it.entities.length ? ' · ' + it.entities.slice(0,3).join(' / ') : '')
-        +     (it.dream ? ' · 梦' : '') + '</div>'
-        + '</div>'
-        + '<span class="day">' + dayOf(it.born) + '</span>'
-        + '</div>';
+  if(changes.length){
+    html += '<div class="sec"><div class="sec-h"><span class="t">我们怎么变的（旧→新）</span><span class="c">' + changes.length + ' 条 · 只走链/factKey · 有锚 ' + changes.filter(c => (c.anchors || []).length).length + '/' + changes.length + '</span><span class="l"></span></div>'
+      + changes.map(changeHtml).join('') + '</div>';
+  }
+
+  if(chapters.length){
+    html += chapters.map((ch, i) => {
+      const items = (ch.eventKeys || []).map(k => byKey.get(k)).filter(Boolean);
+      items.forEach(e => shown.add(e.key));
+      return '<div class="era"><div class="era-h"><span class="d">章节 ' + (i + 1) + ' · ' + esc(ch.label) + '</span><span class="l"></span><span class="c">' + esc(ch.span ? ch.span.fromDate + ' ～ ' + ch.span.toDate : '') + ' · ' + items.length + ' 条</span></div>'
+        + (ch.summary ? '<div class="era-sum">' + esc(ch.summary) + (ch.turnings && ch.turnings.length ? ' · 旧→新 ' + ch.turnings.length + ' 条（原因没记到就不写）' : '') + '</div>' : '')
+        + items.map(eventHtml).join('') + '</div>';
     }).join('');
-    return '<div class="era">'
-      + '<div class="era-h"><span class="d">' + e.label + '</span><span class="l"></span>'
-      + '<span class="c">' + (e.items || []).length + ' 条</span></div>'
-      + items + '</div>';
-  }).join('');
-}
+  }
 
+  const loose = (j.loose || []).filter(e => !shown.has(e.key));
+  if(loose.length){
+    loose.forEach(e => shown.add(e.key));
+    html += '<div class="era"><div class="era-h"><span class="d">未成章（单条，不硬凑）</span><span class="l"></span><span class="c">' + loose.length + ' 条</span></div>' + loose.map(eventHtml).join('') + '</div>';
+  }
+  const undated = events.filter(e => !shown.has(e.key));
+  if(undated.length){
+    undated.forEach(e => shown.add(e.key));
+    html += '<div class="era"><div class="era-h"><span class="d">时间没记准（不排先后）</span><span class="l"></span><span class="c">' + undated.length + ' 条 · 估的 born 不拿来排</span></div>' + undated.map(eventHtml).join('') + '</div>';
+  }
+
+  if(meanings.length){
+    html += '<div class="sec"><div class="sec-h"><span class="t">她的看法（意义）</span><span class="c">' + meanings.length + ' 条 · 只标「他说 / 我猜」· 不是事实清单</span><span class="l"></span></div>'
+      + meanings.map(m => '<div class="meaning"><div class="txt">' + pill(m.by || '我猜', 'by') + ' ' + esc(m.text) + '</div>'
+        + '<div class="meta">' + esc(m.whenLabel || '') + (m.spanLabel ? ' · ' + esc(m.spanLabel) : '') + ' · 锚：' + esc(anchorsOf(m))
+        + (m.scope ? ' · 范围：' + esc(m.scope) : '') + (m.falsifier ? ' · 怎么算错：' + esc(m.falsifier) : '') + '</div></div>').join('') + '</div>';
+  } else {
+    html += '<div class="sec"><div class="sec-h"><span class="t">她的看法（意义）</span><span class="c">0 条 · 只标「他说 / 我猜」</span><span class="l"></span></div><div class="empty">现在 0 条 active 认识——不是没接，是还没有够格的认识（proposed 不算）。</div></div>';
+  }
+
+  if(oldViews.length){
+    html += '<div class="sec"><div class="sec-h"><span class="t">旧看法（当时）</span><span class="c">' + oldViews.length + ' 条 · 留着不删 · 不把当时当现在</span><span class="l"></span></div>'
+      + oldViews.map(o => '<div class="oldview"><div class="txt">' + pill('当时', 'then') + ' ' + esc(o.whenLabel || '当时') + '：' + esc(o.text) + '</div>'
+        + '<div class="meta">锚：' + esc(anchorsOf(o)) + (o.replacedBy ? ' · 现在见：' + esc(o.replacedBy) : '') + '</div></div>').join('') + '</div>';
+  } else {
+    html += '<div class="sec"><div class="sec-h"><span class="t">旧看法（当时）</span><span class="c">0 条 · 留着不删</span><span class="l"></span></div><div class="empty">现在 0 条旧看法（还没有退休/改口的认识）；被接替的旧记录看上面的「当时 → 现在」。</div></div>';
+  }
+
+  if((j.unresolved || []).length){
+    html += '<div class="sec"><div class="sec-h"><span class="t">两说未决</span><span class="c">' + j.unresolved.length + ' 对 · 不硬合 · 不算旧→新</span><span class="l"></span></div>'
+      + j.unresolved.map(u => '<div class="unres">#' + u.a + ' × #' + u.b + '：' + esc(u.titles && u.titles[0] || '') + ' ⇄ ' + esc(u.titles && u.titles[1] || '') + (u.why ? '（' + esc(u.why) + '）' : '') + '<br>锚：#' + u.a + '、#' + u.b + '</div>').join('') + '</div>';
+  }
+
+  if((j.dreams || []).length){
+    html += '<div class="sec"><div class="sec-h"><span class="t">她做过的梦</span><span class="c">' + j.dreams.length + ' 条 · 默认不混进主线</span><span class="l"></span></div>'
+      + j.dreams.slice(0, 20).map(d => '<div class="it"><span class="dot"></span><div class="main"><div class="t">' + esc(d.title) + '</div><div class="m">锚：' + esc(anchorsOf(d)) + '</div></div><span class="day">' + esc((d.eventDate || d.learnedDate || '—').slice(5)) + '</span></div>').join('') + '</div>';
+  }
+
+  body.innerHTML = html || '<div class="empty big">读到了空故事。</div>';
+}
 function load(){
-  const url = '/consciousness/story-data?sea=' + encodeURIComponent(SEA) + (DREAM ? '&dream=1' : '');
+  const url = '/consciousness/story-data?sea=' + encodeURIComponent(SEA) + (DREAM ? '&dream=1' : '') + '&mode=' + encodeURIComponent(MODE);
   fetch(url, { cache: 'no-store' })
     .then(readJson)
     .then(j => { if(j && j.ok) render(j); else showErr((j && j.error) || '读不到'); })
@@ -154,9 +274,14 @@ function load(){
 }
 function showErr(msg){
   document.getElementById('body').innerHTML =
-    '<div class="empty">读不出来：' + String(msg).replace(/</g,'&lt;') + '<br>（接口没起？重启一次 DSH）</div>';
+    '<div class="empty big">读不出来：' + esc(msg) + '<br>（接口没起？重启一次 DSH）</div>';
 }
-
+document.getElementById('mode').addEventListener('click', function(){
+  MODE = MODE === 'full' ? 'changes' : 'full';
+  this.classList.toggle('on', MODE === 'full');
+  this.textContent = MODE === 'full' ? '看变化视图' : '看完整视图';
+  load();
+});
 document.getElementById('withDream').addEventListener('click', function(){
   DREAM = !DREAM;
   this.classList.toggle('on', DREAM);
@@ -167,7 +292,6 @@ document.getElementById('back').addEventListener('click', function(){
   try { if(history.length > 1){ history.back(); return } } catch(e){}
   location.href = '/consciousness?id=' + encodeURIComponent(SEA);
 });
-
 load();
 </script>
 </body>

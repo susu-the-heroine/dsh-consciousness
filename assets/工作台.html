@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>工作台 · 识海 · 苏苏侠</title>
+<title>工作台 · 识海 · 识海</title>
 <style>
 :root{--ink:#cfe2f5;--dim:#5f7d99;--line:rgba(120,180,240,.1);--gold:#c8b282}
 *{box-sizing:border-box}
@@ -105,7 +105,7 @@ h1{margin:0 0 6px;font-size:20px;font-weight:500;letter-spacing:.34em;color:#f0e
 </head>
 <body>
 <div id="wrap">
-  <h1>工作台</h1><div style="font-size:10px;letter-spacing:.18em;color:#4a6683;margin-top:5px">苏苏侠</div>
+  <h1>工作台</h1><div style="font-size:10px;letter-spacing:.18em;color:#4a6683;margin-top:5px">识海</div>
   <div class="sub">交接 <b>·</b> 沉淀 <b>·</b> 作息</div>
 
   <div class="tabs">
@@ -315,11 +315,16 @@ function loadIndex(){
         + '<div style="font-size:11px;color:#9dbcd8;line-height:1.9">'
         + '陈旧 ' + stale.toFixed(1) + '% · 队列 ' + queued + ' 条 · p95 ' + p95 + 'ms<br>'
         + '体积 ' + kb(bytes + bin) + 'KB' + (bin ? '（二进制 ' + kb(bin) + 'KB）' : '')
-        + (h.model ? ' · 模型 ' + esc(h.model) + ' ' + Number(h.dim || '') + ' 维' : '')
+        + (h.display ? ' · ' + esc(h.display) : (h.model ? ' · 模型 ' + esc(h.model) + ' ' + Number(h.dim || '') + ' 维' : ''))
         + '</div>'
+        + (h.parts ? '<div style="font-size:10.5px;color:#6fa8c8;line-height:2;margin-top:6px">'
+            + Object.keys(h.parts).map(function (k) {
+                return '<span style="color:#3f6386">' + esc(k) + '</span> ' + esc(h.parts[k])
+              }).join('<br>')
+            + '</div>' : '')
         + (queued ? '<div style="font-size:10px;color:#e8c267;margin-top:8px">还有 ' + queued + ' 条没补，开窗口后会自动补。</div>' : '')
         + (cov < 100 ? '<div style="font-size:10px;color:#3f6386;margin-top:6px">补齐进度 ' + cov.toFixed(1) + '%，缺的多是刚写的。</div>' : '');
-      document.getElementById('indexStat').textContent = '模型 ' + (h.model || '—');
+      document.getElementById('indexStat').textContent = h.display || ('模型 ' + (h.model || '—'));
       loadHistory();
     })
     .catch(e => { box.innerHTML = '<div class="empty">读不出来：' + esc(e && e.message || '未知') + '</div>' });

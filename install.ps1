@@ -1,4 +1,4 @@
-﻿# 识海 · 一键安装（Windows）
+# 识海 · 一键安装（Windows）
 # 双击运行即可；也可以让 DSH 里的 AI 执行这个文件。
 # 做完之后需要手动重启一次 DSH。
 
@@ -26,10 +26,10 @@ if (-not (Test-Path $pkgPath)) {
 # ---------- 0. 不需要 Python ----------
 # 0.4 版起，拆文件、算权重、搬向量、写库全在 Node 里做；装完就能写记忆。
 # 只有一种情况要 Python：把 0.3 时代的老库（add_memory.py）迁过来。没有也不影响安装。
-$pyPath = 'C:\AI-DDSP\env310\Scripts\python.exe'
-if (-not (Test-Path $pyPath)) {
-  $cmd = Get-Command python -ErrorAction SilentlyContinue
-  if ($cmd) { $pyPath = $cmd.Source } else { $pyPath = $null }
+$pyPath = $null
+foreach ($name in @('python', 'python3', 'py')) {
+  $cmd = Get-Command $name -ErrorAction SilentlyContinue
+  if ($cmd) { $pyPath = $cmd.Source; break }
 }
 if ($pyPath) {
   Write-Host "Python（可选，只给迁旧库用）：$pyPath" -ForegroundColor DarkGray

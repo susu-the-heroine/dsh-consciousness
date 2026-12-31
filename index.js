@@ -8,40 +8,25 @@
  *   3. 数据按海各一份：~/.dsh/consciousness-seas/<海名>/data.json（老版本单文件时代已过去）。
  *
  * Python 只还在两处帮忙：查词典/分词这类资产、以及可选的向量服务（本地模型在时也不起）。
+ * 2026-12-04 审计：这个文件原来 import 了 `pickPython` / `run`，**两个一次没用过**（向量 12-03 收进进程内了）——
+ * 调用口现在只在 `lib/routes.js`、`lib/tools.js` 里。删掉，别让人以为入口这边还留着 Python 那条路。
  */
 import { execFile } from 'node:child_process'
 import { createSelfUpdate } from './selfupdate.mjs'
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, renameSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
-import {
-  retrievability,
-  intervalFor,
-  initialStability,
-  initialDifficulty,
-  growStability,
-  lapseStability,
-  updateDifficulty,
-  captureBoost,
-  interferenceFactor,
-  vividnessOf,
-  MIN_STABILITY,
-  MAX_STABILITY,
-} from './assets/retention.js'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+// 2026-12-04 审计：这里原来整块导入 assets/retention.js 的 12 个函数，一个都没用到（间隔复习那套没接上）。
 import {
   MOODS, MOOD_LABEL, EMO_TO_MOOD, MOOD_TONE,
   readHeart, writeHeart, tickHeart, defaultMood, applyMood, judgeEmotion,
 } from './lib/mood.js'
-// buildText 里拼「她这会儿」那段要直接算 mix，所以底层这几个还留着
-import { EMOTIONS, decayMix, dominant, padOf, octantOf, say, pairOf, describe } from './assets/emotion.js'
-import { homedir, tmpdir } from 'node:os'
+// 2026-12-04 审计：这一块（EMOTIONS/decayMix/dominant/padOf/octantOf/say/pairOf/describe）
+// 注释说 buildText 要用，实际一个都没引用——buildText 走的是 lib/mood.js 的 moodText。整块删。
 import { dirname, join } from 'node:path'
-import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 import {
-  HOME, HERE, ASSETS, BASE, HTML, SCRIPT, SEAS_DIR, PY_CANDIDATES,
-  BACKUP_DIR, HEART_FILE, DICT_PATH, ROLES_FILE, SEA_LINKS,
-  AUDIT_FILE, AUDIT_MAX_BYTES, QUALITY_FILE, EMBED_URL, LOCK_TTL,
-  ARCHIVE_DAYS, ARCHIVE_IMP, ARCHIVE_R,
+  HOME, HERE, ASSETS, HTML, SEAS_DIR,
+  BACKUP_DIR, HEART_FILE, refreshActiveRoot, writeLoadError,
 } from './lib/paths.js'
 import { seaPath, readSea, writeSea, backupSea, readMeta, writeMeta } from './lib/store.js'
 import {
@@ -50,7 +35,6 @@ import {
 import { audit } from './lib/log.js'
 import { loadVectors, embedQuery, cosine, getIndex, expandByGraph, syncVectors } from './lib/vectors.js'
 import { fmtDay, findAnalogy, buildStoryline, findSedimentCandidates, predictRhythm } from './lib/analysis.js'
-import { pickPython, run } from './lib/python.js'
 import {
   KINDS, kindOf, kindCfg, forgettable, injectMode, isSingleton, isSetting,
 } from './lib/kinds.js'
@@ -63,72 +47,28 @@ import { rawDir, rawFileFor, appendRaw, readRaw, rawStats, verifyRaw } from './l
 import { lockPath, acquireWriteLock } from './lib/lock.js'
 import { seaForSession, bindSession, seaOfSession } from './lib/session.js'
 import { readRoles, writeRoles, roleOfSea, readLinks, writeLinks, bridgedMemories } from './lib/roles.js'
-import { confirmTool, doubtTool } from './lib/tools-uncertain.js'
-import { annotateTool } from './lib/tools-evolve.js'
-import { thinkTool } from './lib/tools-think.js'
-import {
-  text, addTool, listTool, searchTool, analogyTool, storyTool, sedimentTool,
-  rhythmTool, traceTool, askTool, archiveTool, renderTool, judgeTool, dateTool,
-  countTool, synthTool, exportTool, importTool,
-  promiseTool, seaTool,
-} from './lib/tools.js'
+// 2026-12-04 审计：这里原来自己抄了一份 23 个工具的清单（还从四处分别 import），
+// 而 `core/index.mjs` 里已经有一份一模一样的 TOOLS 表——两份迟早会差一个。
+// 现在只认 core 那份，加工具只加在 core 一处。
+// T-P2-12：默认全量注册给 DSH 模型（2026-12-31 苏苏侠拍板改回全量）；C2_TOOL_SURFACE=core 可收窄到 6 个高频。
+import { listModelTools, modelToolSurface } from './core/index.mjs'
+import { wrapToolForAudit, withAccessAudit } from './lib/access-audit.js'
 import { tickOnce } from './lib/tick.js'
+import { runSelfmindBackground } from './lib/thinkauto.js'
 import { mountRoutes } from './lib/routes.js'
+import { mountFusionPanel } from './lib/fusion-mount.js'
+import { startupBootstrap } from './lib/fusion-bootstrap.js'
 import { LICENSE_ID, LICENSED_TO } from './lib/license.js'
 import { temperamentOf, toneFor, underToneFor } from './lib/temperament.js'
 import { INJECT_TEXT, mountAutoInject } from './lib/inject.js'
 import { currentCount, listSeas, listWorkspaces, listWindows, cachedInfo, ensureSamples } from './lib/seas.js'
 
-async function ensureEmbedService() {
-  // 2026-12-03：Python 那条 bge 路彻底拆了。
-  // 原来这里会看 model_quantized.onnx 在不在，不在就去起 assets/embed_server.py，
-  // 而那个脚本第一行就是 MODEL = "BAAI/bge-small-zh-v1.5"，还会从 hf-mirror 现下——
-  // 既是联网，也让「包里不许含 bge 一个字节」这条自相矛盾。
-  // 现在向量只在进程内算（lib/embed-onnx.js，双塔/自研 onnx），不再起任何 Python 服务。
-  return false
-}
+// 2026-12-04 审计：ensureEmbedService() 这个空壳已删——它只剩一个 return false，没人调用。
 
 
-/* ---------- 审计日志 ----------
- * 每次写入、检索、删除都留一行。出问题能查，风险文档要求可重建。
- * 按天滚动，保留七天。磁盘不够就停写日志，保护数据库本体。
- */
-
-
-
-/* ---------- 归档 ----------
- * 2026-11-07 补。之前只有 dead（手标）和 validUntil（事实失效），没有「淡到该收起来」。
- * 126 条会变 1260 条，全堆在检索池里，噪音越来越多。
- *
- * 归档 ≠ 删除：标记 archived，不进检索，但随时能捞回来。
- * 判据：久未碰 + 低重要度 + 低亮度 + 可遗忘类型。
- */
-
-
-
-
-
-
-
-
-/* ---------- 类型注册表 ----------
- * 2026-11-07 补。之前 kind 是硬编码 fact/feeling/taboo，
- * 索引、向量、遗忘、注入全走同一套，想加个「偏好」得改四处。
- *
- * 现在一张表决定行为：注册一行 = 新增一种记忆类型。
- * inject: always（每轮必带）/ recall（按话题）/ recent（最近）/ none
- */
-
-/* ---------- 证据层（append-only） ----------
- * 2026-11-07 补。之前 evidence 是写入那一刻从 text 抄的副本，不在可追溯链上。
- * 记歪了查不到原文，说错话拿不出「在第几行」。
- *
- * 现在：每轮对话原文按天落 raw/YYYY-MM-DD.jsonl，一行一条，只追加不修改。
- * evidence 改成 {file, line, quote}——指向原文，不再复制。
- *
- * 三份资料同时指向这个缺口（TencentDB 的 L0、memory-net 的细节层、YY 总纲的 append-only 日记）。
- * 126 条一天能补完；一万条要先把这 126 条重判一遍，补不动。
- */
+// 2026-12-04 审计：这中间原来插着四段**没有一行代码**的说明——审计日志、归档、类型注册表、证据层。
+// 四件事分别实现在 lib/log.js / lib/archive.js / lib/kinds.js / lib/evidence.js，上面都 import 了；
+// 留在入口文件里只会让人以为入口自己还藏着一套实现。删掉，要查去那几个文件。
 /* 会话绑到哪个识海：反查所有海的 _meta.json，带 30 秒缓存 */
 let _seaOfSidCache = new Map()
 let _seaOfSidAt = 0
@@ -151,63 +91,50 @@ let _seaOfSidAt = 0
 
 
 
-/* ---------- 三档 ----------
- * low  = 只有字面。快的机器、老机器。
- * high = 加向量、加实体。大部分人。（默认）
- * max  = 加图游走、注入全量。好机器、愿意花 token 的人。
- *
- * 风险文档：「三档状态不同步；Max 假放开」
- *   → 全局单一状态源，所有模块读同一个
- */
-
-
-
-
-
-
-/* 类比：不是「内容相似」，是「结构像」。
- * 两条记忆讲的事不一样，但它们的处境一样——
- * 比如「你嫌我傻」和「你说我写得太软」，字面不像，但都是「你觉得我不行」。
- *
- * 做法：比较两条记忆的「邻居结构」——连了哪些实体、连了哪些类型的边。
- * 邻居结构像、但内容不像，就是类比。
- */
-
-/* 故事线：她这一路。
- * 不是返回一堆记忆，是按时间把重要的串成一条线。
- * 风险文档：「故事线生成错乱，梦境幻想混入人生主线」
- *   → 主线只用现实事件，梦境单独一栏。
- */
-
-/* 沉淀候选：同一件事反复发生，就该变成一条认识。
- * 风险文档：「沉淀升级虚假触发：简单重复对话算作三次独立印证」
- *   → 印证必须来自不同的日子，同一天说三遍只算一次。
- */
-
-/* 预测：按他的习惯预判。
- * 不是算命，是「按他过去的行为，这会儿大概率在干什么」。
- * 数据来源：记忆的时间戳 + 心脏的 activity。
- */
-
-
-
-
-
-
-
-
-
-
-/* 自动注入：按会话挂一段「记忆上下文」。
- * 每轮对话前，从当前识海里挑：核心层若干条 + 最近想起来的 + 跟这句话相关的。
- */
+// 2026-12-04 审计：这里原来又插着五段空头注释——三档、类比、故事线、沉淀候选、预测、自动注入。
+// 实现分别在 lib/tier.js、lib/analysis.js（类比/故事线/沉淀/预测）、lib/inject.js，入口上面都 import 了。
+// 入口文件只该留「怎么挂」，不该留「这些功能是干什么的」——那种说明放各自的模块里。
 
 // 只声明宿主真的有的服务。
-// 之前这里写了 systemPrompt 和 agents —— 如果宿主没有这两个，Cordis 会静默跳过整个插件：
-// 不报错、不写日志、界面上什么都没有。
-// 那两个功能改成运行时探测：有就用，没有就降级。
+// inject 名单 = 插件启动时向宿主索要的服务。
+// 历史坑：名单里写了宿主没有的服务，Cordis 会**静默跳过整个插件**——不报错、不写日志、界面上什么都没有。
+// 2026-12-04 审计发现注释和代码打架：注释说「agents / systemPrompt 已改成运行时探测」，可下面数组里两个都还在。
+// 现在这版宿主确实提供这两个（插件能起来就是证据），所以代码保留；注释按实际改准——
+// 要动这个名单，先确认宿主到底给不给，别照着旧注释删。
 export const inject = ['tools', 'webServer', 'workspaceRegistry', 'sessions', 'sessionTitle',
                         'agents', 'systemPrompt']
+
+/* 2026-12-28 全修：三守恒/内核默认开（未设时 C2_KERNEL=on、CONSERVATION_MODE 跟随内核），
+ * 显式 off/shadow 仍可关（不覆盖用户显式值）。必须在挂工具/注入/路由之前跑。 */
+function ensureConservationEnv() {
+  try {
+    const rawK = String(process.env.C2_KERNEL == null ? '' : process.env.C2_KERNEL).trim().toLowerCase()
+    if (!rawK || !['off', 'shadow', 'on'].includes(rawK)) process.env.C2_KERNEL = 'on'
+    const k = String(process.env.C2_KERNEL).toLowerCase()
+    const rawC = String(process.env.CONSERVATION_MODE == null ? '' : process.env.CONSERVATION_MODE).trim().toLowerCase()
+    if (!rawC || !['shadow', 'enforce'].includes(rawC)) process.env.CONSERVATION_MODE = k === 'on' ? 'enforce' : 'shadow'
+  } catch {}
+}
+
+/* 治理日衰减/情绪回落：每小时轻量巡检（每海 24h 最多一次，幂等）；C2_NO_GOVERNANCE=1 关。
+ * 不阻塞启动、不拦回复；错误只审计不抛。 */
+function scheduleGovernanceTicker() {
+  try {
+    if (String(process.env.C2_NO_GOVERNANCE || '') === '1') return
+    const run = async () => {
+      try {
+        // 可测试函数在 lib/fusion-conservation.js：runGovernanceSweep（每海 24h 幂等；C2_NO_GOVERNANCE=1 跳过）
+        const C = await import('./lib/fusion-conservation.js')
+        const sweep = await C.runGovernanceSweep({})
+        if (sweep && sweep.ran) { try { audit('governance-tick', { ran: sweep.ran, errors: sweep.errors, seas: (sweep.seas || []).map((x) => ({ sea: x.sea, ran: x.ran, reason: x.reason })) }) } catch {} }
+      } catch {}
+    }
+    const t = setTimeout(run, 15000)
+    if (t && typeof t.unref === 'function') t.unref()
+    const iv = setInterval(run, 60 * 60 * 1000)
+    if (iv && typeof iv.unref === 'function') iv.unref()
+  } catch {}
+}
 
 /* 体检计时器：每天存一次快照，每周出一份汇总。关掉：C2_NO_MONITOR=1 */
 async function scheduleHealthMonitor() {
@@ -249,19 +176,23 @@ async function scheduleHealthMonitor() {
 }
 
 export function apply(ctx) {
+  // 2026-12-28 全修：默认三守恒运行时开（off/shadow 显式可关）；治理 tick 后台巡检。
+  ensureConservationEnv()
+  scheduleGovernanceTicker()
+  // 后台把向量模型预热一下：冷启动第一问实测 3.5 秒，热了 0.2 秒。
+  // 不挡任何人——失败也不管，只是少省一点时间（2026-12-04）。
+  if (String(process.env.C2_NO_WARM || '') !== '1') {
+    setTimeout(() => {
+      import('./lib/embed-onnx.js').then((m) => (m.warmup ? m.warmup() : 0)).catch(() => {})
+    }, 800)
+  }
   // 加载期间的错，DSH 是静默吞掉的（插件直接消失，界面上一片干净）。
   // 这里包一层，把真实的错写盘，不然永远不知道死在哪。
   try {
     return _applyInner(ctx)
   } catch (e) {
-    try {
-      writeFileSync(
-        join(process.env.USERPROFILE || homedir(), '.dsh', 'consciousness-load-error.txt'),
-        new Date().toISOString() + '\n'
-          + String((e && e.stack) || e) + '\n',
-        'utf8',
-      )
-    } catch {}
+    // 2026-12-28 H5：跟 paths.HOME 走（隔离 HOME / 显式 root 后落临时根），不再直接读真实用户主目录。
+    try { writeLoadError(e) } catch {}
     throw e
   }
 }
@@ -286,6 +217,28 @@ function _applyInner(ctx) {
   // 水印：每份发出的包 ID 不同，泄露了能查到是谁传的
   try { audit('license', { id: LICENSE_ID, to: LICENSED_TO }) } catch {}
   try { audit('boot-0-webServer', { wbType: typeof ctx.webServer, hasReg: !!(ctx.webServer && ctx.webServer.register) }) } catch {}
+
+  /* ---------- 全自动启动（2026-12-28） ----------
+   * 一、autoBootstrap：老用户自动迁到新根、新用户建白板；旧根最近还在写就 deferred（下次启动再试）。
+   *     只在默认新根上跑；显式 CONSCIOUSNESS_HOME / 临时 HOME 由 startupBootstrap 自己跳过。
+   * 二、refreshActiveRoot：把老引擎（注入 / 写入 / 旧星图 / 检索）的活动根刷到刚决定的根；
+   *     下面挂注入、工具、路由、示例、补向量全在它之后，这一轮就不会先写旧根。
+   * 三、C2_FUSION_PANEL 只管面板；C2_AUTO_BOOTSTRAP=0 才关迁移（排查用）。
+   */
+  try {
+    const _bootRep = startupBootstrap()
+    const _ri = refreshActiveRoot()
+    try {
+      audit('boot-active-root', {
+        source: _ri.source, root: _ri.root, usingNew: _ri.usingNew,
+        bootstrap: _bootRep && _bootRep.mode, migrated: (_bootRep && _bootRep.migrated) || [],
+        deferred: !!(_bootRep && _bootRep.deferred), notes: (_bootRep && _bootRep.notes) || [],
+      })
+    } catch {}
+  } catch (e) {
+    try { audit('boot-bootstrap-err', { err: String((e && e.message) || e).slice(0, 160) }) } catch {}
+    try { refreshActiveRoot() } catch {}
+  }
 
   /* ---------- 自动注入：每轮把「她记得什么」递进上下文 ----------
    * 走 systemPrompt.context()，不走 section()：
@@ -312,6 +265,22 @@ function _applyInner(ctx) {
     }
     try { scheduleHealthMonitor() } catch {}
   mountAutoInject(ctx)
+    // 2026-12-26：自动写 live 自检开关。只有 ~/.dsh/autoextract-selftest.flag 存在时跑一次，
+    // 用当前进程的真实 llm 抽一条合成事实写进 autowrite-selftest 海（不碰 main），验完删 flag。
+    try {
+      const _sf = join(HOME, '.dsh', 'autoextract-selftest.flag')
+      if (existsSync(_sf)) {
+        try { unlinkSync(_sf) } catch {}
+        setTimeout(async () => {
+          try {
+            const { runAutoExtractSelfTest } = await import('./lib/autoextract.js')
+            await runAutoExtractSelfTest(ctx)
+          } catch (e) {
+            try { audit('auto-extract-selftest', { ok: false, err: String((e && e.message) || e).slice(0, 160) }) } catch {}
+          }
+        }, 3000)
+      }
+    } catch {}
   } catch (e) {
     try { audit('inject-mount-err', { err: String(e && e.message), stack: String(e && e.stack).slice(0, 300) }) } catch {}
   }
@@ -366,23 +335,42 @@ function _applyInner(ctx) {
     /* 宿主没有这个事件就跳过，挂件不出现而已 */
   }
 
+  // 2026-12-28 全自动启动：示例海不再默认装（新用户拿到白板；老用户旧根里的 sample-* 随迁移过来）。
+  // 要示例：C2_INSTALL_SAMPLES=1（或在面板/旧页里另建）。必须等 autoBootstrap 跑完再装——
+  // 先装的话 sample-* 会被当成“新根已有数据”，把自动迁移/建白板挡掉。
   try { audit('boot-1-before-samples', {}) } catch {}
-  ensureSamples()
+  if (String(process.env.C2_INSTALL_SAMPLES || '') === '1') {
+    try { ensureSamples() } catch {}
+  }
 
-  // 启动后把还没向量化的记忆补上（每次 20 条，补完为止）。
-  // 之前向量是手动脚本算的，新写的记忆一直是语义盲区。
+  // 启动后把还没向量化的记忆补上（每次 20 条，补完为止）。2026-12-28 G8：每海各补各的；
+  // 之前只补 main，非 main 新写的记忆一直是语义盲区。
   try {
-    let round = 0
-    const tick2 = async () => {
-      try {
-        const d2 = readSea('main')
-        if (!d2 || round >= 10) return
-        const n = await syncVectors('main', d2, 20)
-        round++
-        if (n > 0) setTimeout(tick2, 2000)
-      } catch {}
+    const _rounds = new Map()
+    const _tickSea = async (sea) => {
+      const r = _rounds.get(sea) || 0
+      if (r >= 10) return
+      const d2 = readSea(sea)
+      if (!d2) return
+      _rounds.set(sea, r + 1)
+      const n = await syncVectors(sea, d2, 20)
+      if (n > 0) {
+        const t = setTimeout(() => { void _tickSea(sea) }, 2000)
+        try { t.unref && t.unref() } catch {}
+      }
     }
-    setTimeout(tick2, 8000)
+    const tick2 = async () => {
+      let seas = ['main']
+      try {
+        const rows = listSeas()
+        seas = [...new Set(['main', ...rows.map((x) => String((x && x.id) || '')).filter(Boolean)])]
+      } catch {}
+      const list = seas.slice(0, 24)
+      for (const sea of list) { try { await _tickSea(sea) } catch {} }
+      try { audit('vector-backfill-seas', { seas: list }) } catch {}
+    }
+    const _tb = setTimeout(() => { void tick2() }, 8000)
+    try { _tb.unref && _tb.unref() } catch {}
   } catch {}
 
   // 自心模式的后台步进：每 20 分钟跑一格（只在 high/max 档）
@@ -394,42 +382,24 @@ function _applyInner(ctx) {
     let _tickBusy = false
     const _tick = () => {
       if (_tickBusy) return
-      try {
-        const lv = String(process.env.CONSCIOUSNESS_SELFMIND || '') || undefined
-        const on = (() => {
-          try {
-            const m = JSON.parse(readFileSync(join(homedir(), '.dsh', 'consciousness-selfmode.json'), 'utf8').replace(/^\uFEFF/, ''))
-            return m && (m.level === 'high' || m.level === 'max')
-          } catch { return false }
-        })()
-        if (!on) return
-        _tickBusy = true
-        try { tickOnce('main') } catch (e) {
-          try { audit('selfmind-tick-err', { err: String((e && e.message) || e).slice(0, 80) }) } catch {}
-        }
-        // 安静够久：把"快掉但还值钱"的掂一遍。
-        // 我们自己的做法：只涨 strength 的一半，不碰 lastSeen / recallCount / arousal。
-        ;(async () => {
-          try {
-            const { shouldReview, consolidate } = await import('./lib/consolidate.js')
-            const { readHeart } = await import('./lib/mood.js')
-            const data = readSea('main')
-            const h = readHeart()
-            if (!shouldReview(data, h && h.updated)) return
-            const r = consolidate(data)
-            if (r.n > 0) {
-              writeSea('main', data)
-              try { audit('consolidate', { n: r.n, ids: r.done.map((x) => x.id).slice(0, 12) }) } catch {}
-            } else {
-              try { audit('consolidate-empty', { reason: r.reason }) } catch {}
+      _tickBusy = true
+      // 2026-12-28 G8：按海遍历（每海本海 selfmode / tickOnce(sea) / readSea+readHeart(sea) /
+      // consolidate(sea)）；main 只跑一次；细节与审计在 runSelfmindBackground。
+      void (async () => {
+        try {
+          const r = await runSelfmindBackground({ env: process.env })
+          if (!r.ok) {
+            for (const x of (r.results || [])) {
+              if (x.tickErr || x.consErr) {
+                try { audit('selfmind-tick-err', { sea: x.sea, err: String(x.tickErr || x.consErr).slice(0, 80) }) } catch {}
+              }
             }
-          } catch (e) {
-            try { audit('consolidate-err', { err: String((e && e.message) || e).slice(0, 80) }) } catch {}
           }
-        })()
-
-        _tickBusy = false
-      } catch {}
+          try { audit('selfmind-tick-seas', { seas: r.seas, on: (r.results || []).filter((x) => x.on).map((x) => x.sea) }) } catch {}
+        } catch (e) {
+          try { audit('selfmind-tick-err', { err: String((e && e.message) || e).slice(0, 80) }) } catch {}
+        } finally { _tickBusy = false }
+      })()
     }
     const _t1 = setTimeout(() => {
       _tick()
@@ -476,56 +446,98 @@ function _applyInner(ctx) {
     const v = verifyRaw('main')
     audit('chain-verify', {
       ok: v.ok, files: v.files, lines: v.lines,
-      hashed: v.hashed, legacy: v.legacy, problems: (v.problems || []).length,
+      hashed: v.hashed, legacy: v.legacy, legacyHashed: v.legacyHashed,
+      forks: v.forks, linear: v.linear, problems: (v.problems || []).length,
     })
   } catch (e) {
     try { audit('chain-verify-err', { err: String((e && e.message) || e) }) } catch {}
   }
   try { audit('boot-2-after-samples', {}) } catch {}
   const off = []
-  off.push((function(){ try { return ctx.tools.register(addTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'addTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-  off.push((function(){ try { return ctx.tools.register(seaTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'seaTool', err: String((e && e.message) || e) }) } catch {} return () => {} } })())
-  off.push((function(){ try { return ctx.tools.register(listTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'listTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-  off.push((function(){ try { return ctx.tools.register(renderTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'renderTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-off.push((function(){ try { return ctx.tools.register(countTool) } catch(e) { try { audit('boot-tool-count-fail', { tool: 'countTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-  off.push((function(){ try { return ctx.tools.register(synthTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'synthTool', err: String(e && e.message) }) } catch {} } })())
-  off.push((function(){ try { return ctx.tools.register(importTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'importTool', err: String((e && e.message) || e) }) } catch {} return () => {} } })())
-  off.push((function(){ try { return ctx.tools.register(exportTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'exportTool', err: String((e && e.message) || e) }) } catch {} return () => {} } })())
-  off.push((function(){ try { return ctx.tools.register(searchTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'searchTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-    off.push((function(){ try { return ctx.tools.register(analogyTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'analogyTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-    off.push((function(){ try { return ctx.tools.register(storyTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'storyTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-    off.push((function(){ try { return ctx.tools.register(sedimentTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'sedimentTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-    off.push((function(){ try { return ctx.tools.register(rhythmTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'rhythmTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-    off.push((function(){ try { return ctx.tools.register(traceTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'traceTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-    off.push((function(){ try { return ctx.tools.register(askTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'askTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-    off.push((function(){ try { return ctx.tools.register(archiveTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'archiveTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-    off.push((function(){ try { return ctx.tools.register(judgeTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'judgeTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-    off.push((function(){ try { return ctx.tools.register(dateTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'dateTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-      off.push((function(){ try { return ctx.tools.register(promiseTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'promiseTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-      off.push((function(){ try { return ctx.tools.register(confirmTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'confirmTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-      off.push((function(){ try { return ctx.tools.register(thinkTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'thinkTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-      off.push((function(){ try { return ctx.tools.register(doubtTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'doubtTool', err: String(e && e.message) }) } catch {} return () => {} } })())
-off.push((function(){ try { return ctx.tools.register(annotateTool) } catch(e) { try { audit('boot-tool-fail', { tool: 'annotateTool', err: String((e && e.message) || e) }) } catch(e2) {} return () => {} } })())
-  try { audit('boot-3-tools-ok', { n: off.length }) } catch {}
+  // 2026-12-04 审计：下面这段原来是 23 个**手抄的一模一样**的 IIFE——
+  // 每个都是 try/catch 包一次 register、失败记一条 audit、返回空函数。缩进还越写越歪。
+  // 抄 23 遍的后果：谁加一个工具，忘了 catch 就整个 apply 抛掉、插件静默消失。
+  // 收成一张表 + 一个循环，加工具只加一行。
+  const _surface = modelToolSurface()
+  const _TOOLS = listModelTools().map((t) => [
+    t.name, wrapToolForAudit(t, { via: 'tool' }), t.name === 'memory_count' ? 'boot-tool-count-fail' : null,
+  ])
+  for (const [name, tool, auditKey] of _TOOLS) {
+    try {
+      off.push(ctx.tools.register(tool))
+    } catch (e) {
+      try { audit(auditKey || 'boot-tool-fail', { tool: name, err: String((e && e.message) || e) }) } catch {}
+      off.push(() => {})
+    }
+  }
+  try {
+    audit('boot-3-tools-ok', {
+      n: off.length,
+      surface: _surface.mode,
+      total: _surface.total,
+      registered: _surface.registered,
+      missing: _surface.missing.length ? _surface.missing : undefined,
+    })
+  } catch {}
   try { audit('boot-4-before-routes', { hasWS: !!(ctx.webServer && ctx.webServer.register) }) } catch {}
 
 
+  // T-P2-13：所有经 ctx.webServer.register 挂的路由统一包一层访问审计（谁/何时/哪个口/哪片海/状态码）。
+  // 只读/轮询/静态资源由 withAccessAudit 自己筛掉；不改路由行为，审计写失败不拖垮请求。
+  const _auditedWebServer = new Proxy(ctx.webServer, {
+    get(t, prop) {
+      if (prop === 'register') return (spec) => t.register(withAccessAudit(spec, { via: 'route' }))
+      const v = t[prop]
+      return typeof v === 'function' ? v.bind(t) : v
+    },
+  })
+  const _ctxAudited = new Proxy(ctx, {
+    get(t, prop) {
+      if (prop === 'webServer') return _auditedWebServer
+      const v = t[prop]
+      return typeof v === 'function' ? v.bind(t) : v
+    },
+  })
+  // 换成审计代理后再挂路由；保留 `mountRoutes(ctx)`/`mountFusionPanel(ctx)` 字面量（启动接线测试按源码顺序查这两个串）。
+  ctx = _ctxAudited
   // 路由全部搬去 lib/routes.js 了，这里只收返回值
   for (const f of mountRoutes(ctx)) off.push(f)
+  // 识海更新（0.8.0）：新面板先挂 /consciousness/home + /consciousness/panel/*（只读）；
+  // 旧 /consciousness 星图保持不动，切窗时再换并加 /star。失败不影响启动。
+  try {
+    for (const f of mountFusionPanel(ctx)) off.push(f)
+  } catch (e) {
+    try { audit('fusion-panel-mount-err', { err: String((e && e.message) || e) }) } catch {}
+  }
 
   // 开机预热：先把索引和向量建起来，第一句问别吃那一百多毫秒（2026-11-19）
   // 实测冷首问 253ms：字面 95（头一次建表）、向量 106（头一次载模型）；第二问 24ms。
+  // 2026-12-28 H5：从只 warm main 改成按海遍历（每海 1 轮、最多 24 海守预算；审计带 sea）。
   try {
     if (String(process.env.C2_NO_WARM || '') !== '1') {
       const timer = setTimeout(() => {
         Promise.all([import('./lib/store.js'), import('./lib/vectors.js')])
           .then(([S, V]) => {
-            const data = S.readSea('main')
-            if (!data) return
-            try { V.getIndex('main', data) } catch {}
-            try { V.loadVectors('main') } catch {}
+            let ids = ['main']
+            try {
+              const rows = listSeas()
+              ids = [...new Set(['main', ...rows.map((x) => String((x && x.id) || '')).filter(Boolean)])]
+            } catch {}
+            const list = ids.slice(0, 24)
+            let warmed = 0
+            for (const sea of list) {
+              try {
+                const data = S.readSea(sea)
+                if (!data || !Array.isArray(data.points)) continue
+                try { V.getIndex(sea, data) } catch {}
+                try { V.loadVectors(sea) } catch {}
+                warmed++
+                try { audit('boot-warm-sea', { sea, points: data.points.length }) } catch {}
+              } catch {}
+            }
             // 模型也要先跑一次，不然第一问还要等一百毫秒（2026-11-19）
             try { V.embedQuery('预热') } catch {}
+            try { audit('boot-warm', { seas: warmed, total: list.length }) } catch {}
           })
           .catch(() => {})
       }, 2500)
@@ -543,5 +555,3 @@ off.push((function(){ try { return ctx.tools.register(annotateTool) } catch(e) {
     }
   }
 }
-
-

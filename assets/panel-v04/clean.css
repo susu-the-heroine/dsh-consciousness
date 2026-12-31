@@ -1,0 +1,210 @@
+/* ============================================================================
+   CLEAN LAYOUT · 全幅铺开 / 主次清楚 / 原生滚动 / 分页不内滚
+   五页都用原生文档流：标题 → 总账/工具条 → 主体；不再搬模块、不做嵌套滚动。
+   ========================================================================== */
+
+/* 全幅：只留 44px 呼吸边，不留左右大黑边 */
+html body .topbar{padding-left:44px!important;padding-right:44px!important}
+html body .page-wrap,
+html body #pageMemory,html body #pageIdentity,html body #pageConservation,html body #pageTurn{
+  max-width:none!important;width:100%!important;margin:0!important;
+  padding:86px 44px 34px!important;box-sizing:border-box!important;
+}
+
+/* ============================================================
+   总览：大球 hero（720）+ 账带 + 记忆预览（整行）+ 识胎/三守恒（两栏）
+   ============================================================ */
+body #v-overview .hero.v04ov-hero{height:720px!important;min-height:720px!important}
+body #v-overview .hero-copy{padding:104px 0 0 44px!important;width:min(760px,47vw)!important}
+body #v-overview .hero-copy h1{font-size:clamp(88px,8vw,132px)!important;margin-bottom:18px!important}
+body #v-overview .hero-copy .lede,body #v-overview .hero-copy p{font-size:16px!important;line-height:1.88!important;margin-bottom:20px!important}
+body #v-overview .hero-copy .searchwrap{margin-bottom:18px!important}
+body #v-overview .hero-actions{margin-bottom:18px!important}
+body #v-overview .hero-side{right:44px!important;top:112px!important}
+body #v-overview .cine-hud{right:44px!important;top:43%!important;gap:20px!important}
+body #v-overview .cine-scroll{bottom:12px!important}
+body #v-overview .v04fin-ledger{padding:14px 0 10px!important}
+body #v-overview #v04ovInstrument{max-width:none!important;padding:0 44px!important}
+body #v-overview .v04ov-stats{padding-bottom:10px!important;margin-bottom:8px!important}
+body #v-overview .v04ov-v b{font-size:36px!important}
+body #v-overview .v04ov-stat{padding-right:14px!important}
+body #v-overview .wrap{max-width:none!important;padding:16px 44px 28px!important}
+body #v-overview .wrap .grid{
+  display:grid!important;grid-template-columns:1.24fr .86fr .92fr!important;
+  gap:14px!important;align-items:start!important;
+}
+body #v-overview .wrap .grid > *{grid-column:auto!important;min-width:0!important;margin:0!important}
+body #v-overview .wrap .grid > .panel.memory{grid-column:1!important}
+body #v-overview .wrap .grid > .panel.identity{grid-column:2!important}
+body #v-overview .wrap .grid > .panel.conservation{grid-column:3!important}
+body #v-overview .wrap .panel.memory .cards{grid-template-columns:1fr!important;gap:10px!important}
+body #v-overview .wrap .panel{padding:18px 20px 16px!important;border-radius:16px!important}
+body #v-overview .wrap .panel .sec-head{margin-bottom:10px!important}
+body #v-overview .wrap .panel .sec-head h2{font-size:26px!important}
+body #v-overview .wrap .panel .sec-head .sub{font-size:11.5px!important;line-height:1.6!important}
+body #v-overview .wrap .panel .tabs{padding-bottom:6px!important;margin-bottom:10px!important}
+body #v-overview .wrap .panel.memory .mcard{padding:13px 16px 12px 62px!important;min-height:0!important}
+body #v-overview .wrap .panel.memory .mcard h3{font-size:17px!important}
+body #v-overview .wrap .panel.memory .mcard p{font-size:12px!important;line-height:1.7!important}
+body #v-overview .wrap .panel .id-o-name,body #v-overview .wrap .panel .id-name{font-size:26px!important}
+body #v-overview .wrap .panel .id-row,body #v-overview .wrap .panel .id-rows .id-row{padding:6px 0!important;font-size:11px!important}
+body #v-overview .wrap .panel .id-row-actions,body #v-overview .wrap .panel .low-acts{margin-top:8px!important}
+body #v-overview .wrap .panel .low-acts button,body #v-overview .wrap .panel .id-row-actions button{padding:6px 11px!important;font-size:11px!important}
+body #v-overview .wrap .panel .cc-rows .cr,body #v-overview .wrap .panel .cons-row{padding:5px 0!important;font-size:11px!important}
+body #v-overview .wrap .subnav,body #v-overview .wrap .v04fin-footer{font-size:10.5px!important;margin-top:12px!important;padding-top:8px!important;gap:8px!important;flex-wrap:wrap}
+body #v-overview .wrap .subnav button{padding:4px 8px!important;font-size:10.5px!important}
+
+/* ============================================================
+   识海：3 列 × 9 张/页，原生分页；滚轮滚页面，不搞内滚
+   ============================================================ */
+body #pageMemory .page-hero{min-height:0!important;margin-bottom:16px!important}
+body #pageMemory .page-hero h1{font-size:clamp(66px,5.6vw,88px)!important;margin-bottom:8px!important}
+body #pageMemory .page-hero .sub{font-size:15px!important}
+body #pageMemory .mem-summary{grid-template-columns:repeat(5,1fr)!important;gap:10px!important;margin-bottom:12px!important}
+body #pageMemory .mem-summary .mem-sum{padding:11px 15px!important;border-radius:13px!important}
+body #pageMemory .mem-summary .mem-sum small{font-size:10.5px!important;margin-bottom:5px!important}
+body #pageMemory .mem-summary .mem-sum b{font-size:30px!important}
+body #pageMemory .mem-controls{margin-bottom:8px!important}
+body #pageMemory .mem-controls .searchwrap{height:46px!important;max-width:560px!important}
+body #pageMemory .mem-tabs{border-bottom:0!important;padding-bottom:0!important;margin-bottom:6px!important}
+body #pageMemory .v04mem-viewbar{margin:0 0 12px!important;height:36px!important}
+body #pageMemory #memGrid.mem-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+body #pageMemory #memGrid .mcard{min-height:0!important;padding:15px 17px 13px 68px!important;border-radius:14px!important}
+body #pageMemory #memGrid .mcard h3{font-size:18px!important;margin-bottom:6px!important}
+body #pageMemory #memGrid .mcard p{font-size:12.5px!important;line-height:1.72!important;-webkit-line-clamp:3!important;margin-bottom:8px!important}
+body #pageMemory #memGrid .mcard .mfoot{font-size:10px!important}
+body #pageMemory .v04mem-tlwrap:not(.v04mem-hidden){margin-top:4px}
+.st-hide{display:none!important}
+
+/* 分页条 */
+.st-pager{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin:14px 0 4px;padding:10px 14px;border:1px solid rgba(232,201,143,.16);
+  border-radius:12px;background:rgba(7,10,15,.55);backdrop-filter:blur(10px);
+}
+.st-pg-info{font-size:11px;color:#a79d88;letter-spacing:.02em}
+.st-pg-info b{color:#f1dfbc;font-family:var(--c-serif);font-size:14px;margin-right:2px}
+.st-pg-nav{display:flex;align-items:center;gap:8px}
+.st-pg-btn{border:1px solid rgba(232,201,143,.22);background:rgba(7,10,15,.5);color:#d6ccb8;font-size:11px;border-radius:8px;padding:6px 11px;cursor:pointer;transition:.2s}
+.st-pg-btn:hover:not(:disabled){border-color:rgba(232,201,143,.5);color:#fff2d6}
+.st-pg-btn:disabled{opacity:.32;cursor:default}
+.st-pg-dots{display:flex;gap:4px}
+.st-pg-dot{width:24px;height:24px;border-radius:7px;border:1px solid rgba(232,201,143,.16);background:transparent;color:#a99f8a;font:10px/1 var(--c-mono);cursor:pointer}
+.st-pg-dot.on{background:linear-gradient(135deg,#f7e3b8,#dfb976);color:#1a140a;border-color:transparent;font-weight:700}
+
+/* 记忆页脚 */
+body #pageMemory .page-foot{margin-top:6px!important;padding-top:8px!important}
+
+/* ============================================================
+   识胎：原顺序保留（生命线 → 休眠提案 → 胎舱 → 想要 → 提案箱 → 身份字段）
+   只压间距、不搬模块、不加内层滚动陷阱
+   ============================================================ */
+body #pageIdentity .page-hero{min-height:0!important;margin-bottom:12px!important}
+body #pageIdentity .page-hero h1{font-size:clamp(66px,5.6vw,88px)!important;margin-bottom:8px!important}
+body #pageIdentity .page-hero .sub{font-size:15px!important}
+body #pageIdentity .page-hero .id-hero-visual{width:186px!important;height:186px!important}
+body #pageIdentity .seal-medallion{width:148px!important;height:148px!important}
+body #pageIdentity .seal-medallion span{font-size:52px!important}
+body #pageIdentity .v04id-life{padding:11px 18px 9px!important;margin-bottom:10px!important;border-radius:16px!important}
+body #pageIdentity .v04id-track{height:34px!important;margin:2px 0 4px!important}
+body #pageIdentity .v04id-cell b{font-size:21px!important}
+body #pageIdentity .v04id-life-foot{padding-top:7px!important;margin-top:5px!important}
+body #pageIdentity #v04sleep{margin-bottom:12px!important}
+body #pageIdentity #v04sleep .v04sl-card{padding:13px 16px!important;border-radius:16px!important;max-height:250px!important;overflow-y:auto!important}
+body #pageIdentity #v04sleep .v04sl-title{font-size:23px!important;margin:3px 0 6px!important}
+body #pageIdentity #v04sleep .v04sl-sub{font-size:11.5px!important;line-height:1.7!important;margin-bottom:8px!important}
+body #pageIdentity #v04sleep .v04sl-policy{font-size:10.5px!important;line-height:1.65!important;padding:7px 10px!important;margin:7px 0!important}
+body #pageIdentity #v04sleep .v04sl-empty{padding:11px 13px!important;font-size:11px!important;line-height:1.7!important}
+body #pageIdentity #v04sleep .v04sl-empty b{font-size:13px!important}
+body #pageIdentity .atelier{padding:15px 18px!important;border-radius:16px!important;margin-bottom:10px!important}
+body #pageIdentity .atelier-status{padding-bottom:8px!important;margin-bottom:8px!important}
+body #pageIdentity .astat{padding:0 12px!important}
+body #pageIdentity .astat b.big,body #pageIdentity .astat b.num{font-size:25px!important}
+body #pageIdentity .astat .s,body #pageIdentity .astat .hintline{font-size:10px!important;margin-top:4px!important}
+body #pageIdentity .conv-head{margin-bottom:8px!important}
+body #pageIdentity .conv-head h3{font-size:21px!important}
+body #pageIdentity .conv-tools{margin-bottom:8px!important}
+body #pageIdentity .conv-list{max-height:280px!important;overflow-y:auto!important;padding-right:8px!important}
+body #pageIdentity .conv-row{padding:7px 2px!important}
+body #pageIdentity .conv-row .cbody{font-size:12.5px!important;line-height:1.7!important}
+body #pageIdentity .rail-sec{margin-bottom:9px!important}
+body #pageIdentity .self-list{max-height:106px!important;overflow-y:auto!important;padding-right:4px!important}
+body #pageIdentity .nar-list{max-height:106px!important;overflow-y:auto!important;padding-right:4px!important}
+body #pageIdentity .rail-sec h3{font-size:18px!important}
+body #pageIdentity .self-quote{font-size:12.5px!important;line-height:1.78!important}
+body #pageIdentity .self-ver{padding:6px 0!important;font-size:11px!important}
+body #pageIdentity .atelier-tray{margin-top:12px!important;padding-top:12px!important}
+body #pageIdentity #wantsBox{margin-bottom:10px!important;padding:12px 16px!important;border-radius:16px!important;max-height:150px!important;overflow-y:auto!important}
+body #pageIdentity #wantsBox .conv-head h3{font-size:20px!important}
+body #pageIdentity #wantsBox .conv-list{max-height:96px!important;overflow-y:auto!important}
+body #pageIdentity #propBox{margin-bottom:10px!important;border-radius:16px!important;max-height:164px!important;overflow-y:auto!important}
+body #pageIdentity #propBox .v04id-docket{padding:14px 18px!important;border-radius:16px!important}
+body #pageIdentity .v04-traywrap{margin-bottom:4px!important}
+
+/* ============================================================
+   三守恒：原顺序；紧凑但不挤，字号可读
+   ============================================================ */
+body #pageConservation .page-hero{min-height:0!important;margin-bottom:14px!important}
+body #pageConservation .page-hero h1{font-size:clamp(66px,5.6vw,88px)!important;margin-bottom:8px!important}
+body #pageConservation .page-hero .sub{font-size:15px!important}
+body #pageConservation .cons-hero .triad{width:228px!important;height:228px!important}
+body #pageConservation .cons-grid{gap:14px!important;margin-bottom:14px!important}
+body #pageConservation .cons-card{padding:17px 19px!important;border-radius:16px!important}
+body #pageConservation .cc-top h3{font-size:23px!important}
+body #pageConservation .gaugewrap{gap:13px!important;margin-bottom:10px!important}
+body #pageConservation .gauge{width:76px!important;height:76px!important}
+body #pageConservation .gauge .gv b{font-size:18px!important}
+body #pageConservation .gmeta b{font-size:17px!important}
+body #pageConservation .cc-rows .cr{padding:6px 0!important;font-size:11.5px!important}
+body #pageConservation .cc-note{font-size:10.5px!important;line-height:1.7!important}
+body #pageConservation .cons-bottom{gap:14px!important;margin-bottom:10px!important;align-items:start!important}
+body #pageConservation .judgebox,body #pageConservation .auditbox{padding:15px 17px!important;border-radius:16px!important;max-height:350px!important;overflow-y:auto!important}
+body #pageConservation .judgebox h3,body #pageConservation .auditbox h3{font-size:22px!important}
+body #pageConservation .jl{padding:8px 0!important}
+body #pageConservation .jl .t span{font-size:11px!important;line-height:1.65!important}
+body #pageConservation .ar span{font-size:11px!important;line-height:1.7!important}
+body #pageConservation .cl-row{padding:5px 0!important;font-size:10.5px!important}
+body #pageConservation .page-foot{margin-top:6px!important;padding-top:8px!important}
+
+/* ============================================================
+   这一轮：原顺序；紧凑、可读
+   ============================================================ */
+body #pageTurn .page-hero{min-height:0!important;margin-bottom:12px!important}
+body #pageTurn .page-hero h1{font-size:clamp(66px,5.6vw,88px)!important;margin-bottom:8px!important}
+body #pageTurn .page-hero .sub{font-size:15px!important}
+body #pageTurn .cine-motif.turn{width:280px!important;height:228px!important;top:-8px!important}
+body #pageTurn .tr-query-card{padding:14px 18px!important;margin-bottom:12px!important;border-radius:14px!important}
+body #pageTurn .qline{margin-bottom:8px!important}
+body #pageTurn .qline .q{font-size:22px!important}
+body #pageTurn .trace{gap:10px!important;margin-bottom:12px!important}
+body #pageTurn .tstep{min-height:126px!important;padding:11px 13px!important;border-radius:12px!important}
+body #pageTurn .tstep b{font-size:16px!important}
+body #pageTurn .tstep span.d{font-size:11px!important;line-height:1.6!important}
+body #pageTurn .tstep .st{font-size:9.5px!important}
+body #pageTurn .tr-grid{gap:14px!important;margin-bottom:8px!important;align-items:start!important}
+body #pageTurn .tr-panel{padding:15px 17px!important;border-radius:16px!important}
+body #pageTurn .tr-panel h3{font-size:21px!important}
+body #pageTurn .tr-panel .sub{font-size:11px!important}
+body #pageTurn .trow{padding:9px 11px!important;margin-bottom:7px!important;border-radius:10px!important}
+body #pageTurn .trow .ttl{font-size:12px!important;line-height:1.6!important}
+body #pageTurn .trow .tsub .chip{font-size:9.5px!important}
+body #pageTurn .tr-panel .receiptbox span{font-size:10px!important}
+body #pageTurn .tr-panel .dlist .li{font-size:11px!important}
+body #pageTurn .tr-panel .gapbox{font-size:10px!important;line-height:1.65!important}
+body #pageTurn .page-foot{margin-top:6px!important;padding-top:8px!important}
+
+/* 窄屏：回到单列，非内滚 */
+@media (max-width:1180px){
+  html body .page-wrap,html body #pageMemory,html body #pageIdentity,html body #pageConservation,html body #pageTurn{padding:84px 20px 30px!important}
+  body #v-overview .hero-copy{padding:100px 20px 30px!important;width:100%!important}
+  body #v-overview .hero.v04ov-hero{height:auto!important;min-height:660px!important}
+  body #v-overview .wrap .grid{grid-template-columns:1fr!important}
+  body #pageMemory #memGrid.mem-grid{grid-template-columns:1fr!important}
+  body #pageConservation .cons-grid,body #pageConservation .cons-bottom,body #pageTurn .tr-grid{grid-template-columns:1fr!important}
+  body #pageTurn .trace{grid-template-columns:repeat(2,1fr)!important}
+  .cine-hud{display:none!important}
+  .st-pager{flex-wrap:wrap;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}

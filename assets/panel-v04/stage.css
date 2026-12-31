@@ -1,0 +1,403 @@
+/* ============================================================================
+   STAGE · 四页各自的画面（识海/识胎/三守恒/这一轮）
+   - 每页一个满幅 hero + 专属 glsl 画面（stage-art.js），不是总览那颗球的复制。
+   - 仍守 calm 的底线：不堆装饰、不抢正文、滚轮原生、页高可控。
+   - 只作用于四个内页；总览不动。
+   ========================================================================== */
+
+/* 大标题后面的句号不要：DOM 里的 .dot 和 CSS 的 ::after 两处都关 */
+html body .page-hero h1::after{content:""!important}
+
+/* ---------- 颜色钉死：换海不换色（保持当前这套金 + 四页辅色） ---------- */
+/* sea-ui.js 按海给 --sea-accent / --gold 写内联值；这里用 !important 压回当前这套，
+   换海只换数据，不换配色。各页自己的 --sa 辅色（紫/玫/蓝/青）不动。 */
+html:root{
+  --sea-accent:#e6c78a!important;
+  --sea-accent-hi:#f1dfbb!important;
+  --sea-accent-dim:#857350!important;
+  --sea-accent-soft:rgba(230,199,138,.16)!important;
+  --gold:#e6c78a!important;
+  --gold-hi:#f1dfbb!important;
+  --gold-dim:#857350!important;
+}
+
+/* ---------- 顶栏：内页也透明，压在图上方，滚走就滚走 ---------- */
+html body[data-cine-view="memory"] .topbar,
+html body[data-cine-view="identity"] .topbar,
+html body[data-cine-view="conservation"] .topbar,
+html body[data-cine-view="turn"] .topbar{
+  position:absolute!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  z-index:60!important;
+}
+html body[data-cine-view="memory"] .topbar .brand,
+html body[data-cine-view="identity"] .topbar .brand,
+html body[data-cine-view="conservation"] .topbar .brand,
+html body[data-cine-view="turn"] .topbar .brand,
+html body[data-cine-view="memory"] .topbar .mainnav,
+html body[data-cine-view="identity"] .topbar .mainnav,
+html body[data-cine-view="conservation"] .topbar .mainnav,
+html body[data-cine-view="turn"] .topbar .mainnav{
+  text-shadow:0 1px 14px rgba(0,0,0,.9);
+}
+
+/* ---------- 内页骨架 ---------- */
+/* 内页的 section 自带 104px 顶距；那是给旧版留的，现在 hero 要顶到页顶（和总览一致），否则顶部就是一条黑框 */
+html body #v-memory.page,
+html body #v-identity.page,
+html body #v-conservation.page,
+html body #v-turn.page{
+  padding-top:0!important;
+  padding-bottom:0!important;
+}
+html body #pageMemory,html body #pageIdentity,html body #pageConservation,html body #pageTurn{
+  padding:0 44px 40px!important;
+  position:relative!important;
+}
+
+/* ---------- hero 舞台 ---------- */
+html body #v-memory .page-hero,
+html body #v-identity .page-hero,
+html body #v-conservation .page-hero,
+html body #v-turn .page-hero{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  margin:0 -44px 18px!important;
+  padding:104px 44px 26px!important;
+  border-bottom:1px solid rgba(255,255,255,.07)!important;
+  overflow:hidden!important;
+  background:#04060a!important;
+  isolation:isolate;
+}
+html body #v-memory .page-hero,
+html body #v-turn .page-hero{height:372px!important;min-height:372px!important;}
+html body #v-identity .page-hero{height:318px!important;min-height:318px!important;padding-top:92px!important;padding-bottom:18px!important;}
+html body #v-conservation .page-hero{height:356px!important;min-height:356px!important;padding-top:100px!important;padding-bottom:22px!important;}
+
+html body .stage-art{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  z-index:0!important;pointer-events:none!important;display:block;
+}
+/* 左侧压暗，只横向渐变；不铺横条、不盖右侧画面 */
+html body .page-hero.stage-hero::before{
+  content:""!important;position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;
+  background:
+    linear-gradient(90deg,rgba(4,6,10,.97) 0%,rgba(4,6,10,.94) 22%,rgba(4,6,10,.76) 38%,rgba(4,6,10,.34) 52%,rgba(4,6,10,.06) 64%,transparent 74%),
+    linear-gradient(180deg,transparent 0%,transparent 78%,#04060a 100%)!important;
+}
+html body .page-hero.stage-hero::after{display:none!important;background:none!important}
+
+html body .stage-hero .copy{
+  position:relative!important;z-index:3!important;
+  max-width:780px!important;
+  text-shadow:0 2px 20px rgba(0,0,0,.85),0 0 40px rgba(0,0,0,.45);
+}
+html body #pageIdentity .stage-hero .copy,
+html body #pageConservation .stage-hero .copy{max-width:680px!important}
+
+/* 老版装饰（印章、三环图、星盘 SVG）全部不用，画面由 stage-art.js 的 3D 场景接管 */
+html body #pageIdentity .id-hero-visual,
+html body #pageConservation .cons-hero .triad,
+html body .cine-motif{display:none!important}
+html body .stage-hero .eyebrow,
+html body .stage-hero .kicker{color:#b39d76!important;letter-spacing:.22em!important;font-size:10.5px!important;margin-bottom:12px!important}
+html body .stage-hero h1{
+  font-size:clamp(64px,5.6vw,94px)!important;
+  line-height:1.02!important;letter-spacing:.055em!important;
+  margin:0 0 12px!important;
+  filter:drop-shadow(0 6px 30px rgba(0,0,0,.55))!important;
+}
+html body .stage-hero .sub,
+html body .stage-hero p{
+  font-size:16px!important;line-height:1.85!important;color:#c8c1b1!important;max-width:620px!important;
+}
+
+/* 金色小标签：只在三守恒 / 这一轮出现，作为状态，不重复数字 */
+html body #pageConservation .stage-hero .stamps,
+html body #pageTurn .stage-hero .stamps{
+  display:flex!important;gap:8px!important;flex-wrap:wrap!important;margin-top:16px!important;
+}
+html body .stage-hero .stamp{
+  display:inline-flex!important;align-items:center!important;
+  font-size:10.5px!important;letter-spacing:.08em!important;
+  color:#cbb890!important;
+  border:1px solid rgba(232,201,143,.26)!important;
+  background:rgba(10,10,10,.35)!important;
+  border-radius:999px!important;padding:5px 11px!important;
+  backdrop-filter:blur(6px)!important;
+}
+html body .stage-hero .stamp.cyan{color:#b9d6cf!important;border-color:rgba(150,210,200,.26)!important}
+html body .stage-hero .stamp.rose{color:#d9b6b0!important;border-color:rgba(220,160,150,.26)!important}
+html body #pageMemory .stamps,html body #pageIdentity .stamps{display:none!important}
+
+/* ---------- 识海：记忆星盘 ---------- */
+html body #pageMemory .mem-summary{
+  display:flex!important;align-items:stretch!important;gap:0!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  border-top:1px solid rgba(232,201,143,.16)!important;
+  border-bottom:1px solid rgba(255,255,255,.07)!important;
+  padding:14px 2px!important;margin:0 0 16px!important;box-shadow:none!important;
+}
+html body #pageMemory .mem-sum{
+  flex:1 1 0!important;min-width:0!important;
+  border:0!important;border-right:1px solid rgba(255,255,255,.07)!important;
+  border-radius:0!important;background:transparent!important;
+  padding:2px 20px!important;
+}
+html body #pageMemory .mem-sum:first-child{padding-left:2px!important}
+html body #pageMemory .mem-sum:last-child{border-right:0!important}
+html body #pageMemory .mem-sum b,
+html body #pageMemory .mem-sum strong{
+  font-family:var(--serif,Georgia,"Times New Roman",serif)!important;
+  font-weight:500!important;color:#f3ead8!important;letter-spacing:.01em!important;
+}
+html body #pageMemory .mem-sum .k,
+html body #pageMemory .mem-sum small{color:#8f8a7d!important}
+
+/* 搜索 + 页签 */
+html body #pageMemory .mem-controls .searchwrap{height:44px!important}
+html body #pageMemory .mem-controls .searchwrap input{font-size:13.5px!important}
+
+/* 卡片：比 calm 多一点质感，但不堆金边 */
+html body #pageMemory .mcard{
+  background:linear-gradient(180deg,rgba(255,255,255,.038),rgba(255,255,255,.012))!important;
+  border:1px solid rgba(255,255,255,.085)!important;
+  border-radius:14px!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.22)!important;
+  transition:border-color .22s ease,transform .22s ease,background .22s ease!important;
+}
+html body #pageMemory .mcard:hover{
+  border-color:rgba(232,201,143,.42)!important;
+  background:linear-gradient(180deg,rgba(232,201,143,.06),rgba(255,255,255,.015))!important;
+  transform:translateY(-2px)!important;
+}
+html body #pageMemory .mcard h3{font-family:var(--serif,Georgia,"Times New Roman",serif)!important;font-weight:500!important;font-size:20px!important;letter-spacing:.02em!important;color:#f4edde!important}
+html body #pageMemory .mcard .meta .tag{color:#d8bd8b!important}
+html body #pageMemory .mcard .quote,
+html body #pageMemory .mcard .mquote{color:#c9b48c!important}
+html body #pageMemory .mcard .src{color:#8f897c!important}
+html body #pageMemory .st-pager{margin-top:14px!important}
+html body #pageMemory .st-pager button{
+  background:transparent!important;border:1px solid rgba(232,201,143,.25)!important;color:#d9c69f!important;
+  border-radius:999px!important;
+}
+html body #pageMemory .st-pager button:hover{border-color:rgba(232,201,143,.55)!important;color:#fff3d8!important}
+html body #pageMemory .st-pager button[disabled]{opacity:.32!important}
+
+/* ---------- 识胎：金印光轮 ---------- */
+html body #pageIdentity .id-hero-visual{
+  position:relative!important;z-index:2!important;
+  width:228px!important;height:228px!important;
+  margin-right:42px!important;
+  flex:0 0 auto!important;
+}
+html body #pageIdentity .seal-medallion{
+  width:182px!important;height:182px!important;
+  box-shadow:0 0 70px rgba(232,201,143,.34),0 0 22px rgba(232,201,143,.32),inset 0 0 30px rgba(255,238,200,.28)!important;
+  border-color:rgba(255,235,196,.55)!important;
+}
+html body #pageIdentity .seal-glyph{font-size:70px!important}
+html body #pageIdentity .seal-name{font-size:11px!important;letter-spacing:.28em!important}
+html body #pageIdentity .id-orbit{opacity:.9!important}
+html body #pageIdentity .id-orbit.o1{border-color:rgba(232,201,143,.28)!important}
+html body #pageIdentity .id-orbit.o2{border-color:rgba(232,201,143,.42)!important}
+html body #pageIdentity .id-orbit.o3{border-color:rgba(232,201,143,.2)!important;border-style:dashed!important}
+html body #pageIdentity .v04id-life{
+  background:linear-gradient(180deg,rgba(255,255,255,.038),rgba(255,255,255,.012))!important;
+  border:1px solid rgba(255,255,255,.085)!important;
+}
+html body #pageIdentity .atelier{
+  background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.010))!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+}
+/* 收一点高度：内容一个不删 */
+html body #pageIdentity .conv-list{max-height:196px!important}
+html body #pageIdentity .self-list,html body #pageIdentity .nar-list{max-height:58px!important}
+html body #pageIdentity #v04sleep .v04sl-card{max-height:162px!important}
+html body #pageIdentity #wantsBox{max-height:102px!important}
+html body #pageIdentity #propBox{max-height:112px!important}
+
+/* ---------- 三守恒：三环 ---------- */
+html body #pageConservation .cons-hero .triad{
+  position:relative!important;z-index:2!important;
+  width:252px!important;height:252px!important;opacity:1!important;
+  margin-right:36px!important;flex:0 0 auto!important;
+  filter:saturate(.88) drop-shadow(0 0 20px rgba(232,201,143,.14))!important;
+}
+html body #pageConservation .cons-card{
+  background:linear-gradient(180deg,rgba(255,255,255,.042),rgba(255,255,255,.012))!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:16px!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.24)!important;
+}
+html body #pageConservation .cons-card h3{font-family:var(--serif,Georgia,"Times New Roman",serif)!important;font-weight:500!important;letter-spacing:.03em!important}
+html body #pageConservation .cons-card .big,
+html body #pageConservation .cons-card .num{color:#f3ead8!important}
+html body #pageConservation .cons-bottom .glass,
+html body #pageConservation .cons-bottom .panel{
+  background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.010))!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  border-radius:16px!important;
+}
+
+/* ---------- 这一轮：六节点金线 ---------- */
+html body #pageTurn .tr-query-card{
+  background:linear-gradient(180deg,rgba(232,201,143,.055),rgba(255,255,255,.012))!important;
+  border:1px solid rgba(232,201,143,.20)!important;
+  border-radius:16px!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.24)!important;
+}
+html body #pageTurn .trace{
+  background:linear-gradient(180deg,rgba(255,255,255,.030),rgba(255,255,255,.008))!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  border-radius:16px!important;
+  padding-top:16px!important;padding-bottom:16px!important;
+}
+html body #pageTurn .tr-panel{
+  background:linear-gradient(180deg,rgba(255,255,255,.036),rgba(255,255,255,.010))!important;
+  border:1px solid rgba(255,255,255,.085)!important;
+  border-radius:16px!important;
+}
+html body #pageTurn .tr-panel .dlist .li,
+html body #pageTurn .tr-panel .receiptbox{border-color:rgba(255,255,255,.07)!important}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width:1180px){
+  html body #pageMemory,html body #pageIdentity,html body #pageConservation,html body #pageTurn{padding:0 20px 36px!important}
+  html body #v-memory .page-hero,
+  html body #v-identity .page-hero,
+  html body #v-conservation .page-hero,
+  html body #v-turn .page-hero{
+    margin:0 -20px 14px!important;
+    padding:92px 20px 22px!important;
+    height:auto!important;min-height:320px!important;
+  }
+  html body .stage-hero .copy{max-width:100%!important}
+  html body #pageIdentity .id-hero-visual,
+  html body #pageConservation .cons-hero .triad{display:none!important}
+  html body .stage-hero::before{
+    background:linear-gradient(180deg,rgba(4,6,10,.55) 0%,rgba(4,6,10,.72) 45%,rgba(4,6,10,.96) 100%)!important;
+  }
+}
+
+/* ============================================================
+   辅色层：金是底，四页各带一个辅色；只落在眉题、细线、卡缘、表盘、徽标上
+   识海紫 · 识胎玫红 · 三守恒金/青蓝/玫红 · 这一轮青
+   ============================================================ */
+html body #pageMemory{--sa:178,136,255;--sa-soft:200,178,255;}
+html body #pageIdentity{--sa:255,142,170;--sa-soft:255,190,204;}
+html body #pageConservation{--sa:126,182,255;--sa-soft:176,212,255;}
+html body #pageTurn{--sa:108,224,214;--sa-soft:176,242,236;}
+
+/* hero 边缘暗角：只压四周，不切横条 */
+html body .page-hero.stage-hero::after{
+  display:block!important;content:""!important;position:absolute!important;inset:0!important;
+  z-index:1!important;pointer-events:none!important;
+  background:
+    radial-gradient(ellipse 72% 125% at 74% 50%,transparent 42%,rgba(2,3,7,.34) 100%),
+    linear-gradient(180deg,transparent 78%,#04060a 100%)!important;
+}
+
+html body .stage-hero .eyebrow{
+  color:#c9b48c;
+  color:color-mix(in srgb,rgb(var(--sa)) 62%,#d4c09a)!important;
+}
+html body .stage-hero .stamp{
+  border-color:rgba(var(--sa),.32)!important;
+  color:#cabda3;
+  color:color-mix(in srgb,rgb(var(--sa-soft)) 58%,#d8c9ac)!important;
+}
+html body .stage-hero .stamp.cyan{color:#b9d6cf!important;border-color:rgba(var(--sa),.34)!important}
+html body .stage-hero .stamp.rose{color:#e4bcc2!important;border-color:rgba(255,142,170,.32)!important}
+
+/* 识海：紫落在账带、卡缘、页签、翻页 */
+html body #pageMemory .mem-summary{
+  border-top-color:rgba(var(--sa),.34)!important;
+}
+html body #pageMemory .mcard:hover{
+  border-color:rgba(var(--sa),.46)!important;
+  background:linear-gradient(180deg,rgba(var(--sa),.065),rgba(255,255,255,.015))!important;
+}
+html body #pageMemory .mcard .meta .tag{
+  color:#d8c7a2;
+  color:color-mix(in srgb,rgb(var(--sa-soft)) 62%,#dcc9a2)!important;
+}
+html body #pageMemory .mcard .quote,
+html body #pageMemory .mcard .mquote{
+  color:#c9b9a0;
+  color:color-mix(in srgb,rgb(var(--sa-soft)) 34%,#c9b890)!important;
+}
+html body #pageMemory .st-pager button:hover{
+  border-color:rgba(var(--sa),.58)!important;color:#f3edff!important;
+}
+html body #pageMemory .searchwrap:focus-within{
+  border-color:rgba(var(--sa),.5)!important;
+  box-shadow:0 0 0 3px rgba(var(--sa),.10)!important;
+}
+
+/* 识胎：玫红落在生命线、胎舱、自述卡上沿 */
+html body #pageIdentity .v04id-life{
+  border-top-color:rgba(var(--sa),.42)!important;
+}
+html body #pageIdentity .atelier{
+  border-top-color:rgba(var(--sa),.26)!important;
+}
+html body #pageIdentity .v04id-life .chip,
+html body #pageIdentity .v04id-life .v04id-run,
+html body #pageIdentity .v04id-life .v04id-state{
+  border-color:rgba(var(--sa),.34)!important;color:#f0c3cd!important;
+}
+html body #pageIdentity .conv-item:hover{
+  border-color:rgba(var(--sa),.3)!important;
+}
+
+/* 三守恒：三张卡三种辅色，表盘跟着走 */
+html body #pageConservation .cons-card{--accent:232,201,143;--v04f-accent:rgb(232,201,143);}
+html body #pageConservation .cons-card:nth-child(2){--accent:126,182,255;--v04f-accent:rgb(126,182,255);}
+html body #pageConservation .cons-card:nth-child(3){--accent:255,142,170;--v04f-accent:rgb(255,142,170);}
+html body #pageConservation .cons-card{
+  border-top-color:rgba(var(--accent),.36)!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.24),inset 0 1px 0 rgba(var(--accent),.16)!important;
+}
+html body #pageConservation .cons-card .gauge{--c:rgb(var(--accent))!important;}
+html body #pageConservation .cons-card .cc-badge{
+  color:#d9cfbd;
+  color:color-mix(in srgb,rgb(var(--accent)) 58%,#d9cfbd)!important;
+  border-color:rgba(var(--accent),.34)!important;
+}
+html body #pageConservation .cons-card .gv b{color:#f6efe0!important}
+html body #pageConservation .cons-card .law{color:rgba(var(--accent),.72)!important}
+html body #pageConservation .cons-bottom .glass:hover{
+  border-color:rgba(var(--sa),.34)!important;
+}
+
+/* 这一轮：青色落在查询卡、链路、写回卡 */
+html body #pageTurn .tr-query-card{
+  border-color:rgba(var(--sa),.28)!important;
+  background:linear-gradient(180deg,rgba(var(--sa),.055),rgba(255,255,255,.012))!important;
+}
+html body #pageTurn .trace{
+  border-top-color:rgba(var(--sa),.34)!important;
+}
+html body #pageTurn .trace .tstep:hover{
+  border-color:rgba(var(--sa),.38)!important;
+  background:rgba(var(--sa),.045)!important;
+}
+html body #pageTurn .tr-panel{
+  border-top-color:rgba(var(--sa),.28)!important;
+}
+html body #pageTurn .tr-query-card .chip,
+html body #pageTurn .tr-query-card .qr-tag{
+  border-color:rgba(var(--sa),.26)!important;
+}
+html body #pageTurn .tr-panel .btn:hover,
+html body #pageTurn .tr-panel button:hover{
+  border-color:rgba(var(--sa),.45)!important;
+}

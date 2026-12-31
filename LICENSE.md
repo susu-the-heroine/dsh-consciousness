@@ -4,7 +4,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
 
-Required Notice: Copyright 2026 苏苏侠 (susu-the-heroine) <https://gitee.com/susu-the-heroine/dsh-consciousness>
+Required Notice: Copyright 2026 用户 (susu-the-heroine) <https://gitee.com/susu-the-heroine/dsh-consciousness>
 
 ## Acceptance
 

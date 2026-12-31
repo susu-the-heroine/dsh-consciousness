@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>识海 · 0.8.0 更新预览（沙箱只读）</title>
+<style>
+:root{--bg:#070b12;--card:rgba(18,26,40,.72);--line:rgba(150,180,220,.16);--txt:#e8eef8;--dim:#8b9ab3;--gold:#e7c780;--cyan:#7fd6e6;--warn:#f5b36b;--bad:#ff8a8a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 700px at 50% -20%,#12253a 0%,#070b12 60%);color:var(--txt);font:14px/1.7 "Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.stamp{border:1px solid rgba(231,199,128,.35);color:var(--gold);padding:7px 12px;border-radius:8px;font-size:12px;letter-spacing:2px}
+h1{font-size:26px;margin:6px 0 2px;font-weight:700;letter-spacing:1px}h1 em{font-style:normal;color:var(--gold)}
+.sub{color:var(--dim);font-size:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 18px}
+.tabs button{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--dim);padding:8px 14px;border-radius:999px;cursor:pointer}
+.tabs button.on{color:var(--gold);border-color:rgba(231,199,128,.5);background:rgba(231,199,128,.08)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px)}
+.card small{display:block;color:var(--dim);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.card b{font-size:26px;font-weight:700;color:#fff}.card b.gold{color:var(--gold)}
+.card p{margin:4px 0 0;color:var(--dim);font-size:12px}
+.panel{margin-top:14px}.panel h2{font-size:15px;margin:0 0 10px;color:var(--gold);font-weight:600;letter-spacing:1px}
+.row{border-bottom:1px dashed var(--line);padding:9px 0}.row:last-child{border-bottom:0}
+.row b{color:#fff}.row small{color:var(--dim)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px;font-size:11px;color:var(--dim)}
+.pill.warn{border-color:rgba(245,179,107,.5);color:var(--warn)}.pill.bad{border-color:rgba(255,138,138,.5);color:var(--bad)}.pill.ok{border-color:rgba(127,214,230,.45);color:var(--cyan)}
+.notice{border-left:3px solid var(--gold);background:rgba(231,199,128,.06);padding:10px 12px;border-radius:6px;color:#d9c89e;margin:12px 0;font-size:12.5px}
+.warnbox{border-left:3px solid var(--bad);background:rgba(255,138,138,.06);padding:10px 12px;border-radius:6px;color:#ffc9c9;margin:10px 0;font-size:12.5px}
+.scr{white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;color:#cfd8e6;font-size:13px}
+.ep{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ep .who{color:var(--gold);font-size:12px}.ep .who.me{color:var(--cyan)}
+.dim{color:var(--dim)}.mono{font-family:Consolas,monospace;font-size:12px}
+footer{margin-top:26px;color:var(--dim);font-size:11.5px}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="stamp">识海 0.8.0 更新 · 沙箱只读预览</div><h1>还是那个<em>识海</em>，多了一层记得住人的骨头。</h1><div class="sub">数据来自迁移 dry-run 沙箱；不写 live、不进包、不读旧 key。所有数字带 asOf。</div></div>
+    <div class="sub" id="asof">加载中…</div>
+  </header>
+  <div class="tabs" id="tabs">
+    <button data-tab="overview" class="on">总览</button>
+    <button data-tab="sea">识海</button>
+    <button data-tab="identity">识胎</button>
+    <button data-tab="cons">三守恒</button>
+    <button data-tab="turn">这一轮</button>
+  </div>
+  <div id="view"><div class="notice">加载中…</div></div>
+  <footer>只读预览 · 所有「动作」按钮尚未接真接口 · 真实私卡/对话素材不进包 · 与 v0.4 原型同一口径：不写死数字、不伪造运行态</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async p=>{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
+let STATE=null;
+function card(label,val,sub='',gold=false){return `<div class="card"><small>${esc(label)}</small><b class="${gold?'gold':''}">${esc(val)}</b>${sub?`<p>${esc(sub)}</p>`:''}</div>`}
+function renderOverview(s){
+  const c=s.counts, d=s.dirty;
+  const warn=[]; if(d.addressWrong)warn.push('称呼被写成“'+d.addressValue+'”'); if(d.relationshipEmpty)warn.push('关系空'); if(d.boundariesEmpty)warn.push('边界空'); if(d.personaTruncated)warn.push('persona 截断');
+  return `${s.migration&&!s.migration.evidencePresent?`<div class="warnbox"><b>迁移尚未完成：</b>新数据根 ${esc(s.source.evidencePath||'')} 里还没有 data.json / 身份档。当前页面显示的是空根，不是“识海清空了”。</div>`:''}<div class="grid">
+    ${card('活卡 / ALIVE',c.alive.toLocaleString(),`总 ${c.total} · 死 ${c.dead} · 归档 ${c.archived}`)}
+    ${card('边 / EDGES',c.edges.toLocaleString(),`规矩 ${c.rules} · 钉住 ${c.pins??'未迁'} · 承诺 ${c.promises}（open ${c.promisesOpen}）`)}
+    ${card('带原话 / EVIDENCE',`${c.evidenceBound}/${c.alive}`,`待复核 ${c.needsReview} · 旧值 ${c.oldValues} · 自动写 ${c.auto}`)}
+    ${card('身份档 / IDENTITY',`v${s.identity.version??'?'}`,`${s.identity.name||'未写'} · 关系${s.identity.relationship?'已写':'未写'} · 边界 ${s.identity.boundaries.length} · 自述 ${s.identity.self} 行`,true)}
+  </div>
+  ${warn.length?`<div class="warnbox"><b>身份档待本人补：</b>${esc(warn.join('；'))}。切 live 前只由本人补，模型/面板不代填。</div>`:''}
+  <div class="panel"><h2>三守恒 / 运行态</h2><div class="row"><span class="pill ${s.conservation.runtime==='not_connected'?'warn':'ok'}">${s.conservation.runtime}</span>${esc(s.conservation.offline.note)}</div></div>
+  <div class="panel"><h2>这一轮</h2>${s.turn?`<div class="row"><b>${esc(s.turn.turnId)}</b> · ${esc(s.turn.state)} · reply ${s.turn.hasReply?'有':'缺'} <small>${esc(s.turn.closedAt||s.turn.startedAt||'')}</small></div>`:'<div class="row dim">还没有 turn 账；不伪造一轮。</div>'}</div>
+  <div class="notice">口径：这是识海 0.8.0 的一次更新——识胎做身份内核、三守恒做判据层并进识海；一个包、一个入口、一个数据根。宿主模型开口，不另配 provider。</div>`;
+}
+function renderSea(s, cards){
+  return `<div class="grid">${card('总卡 / TOTAL',s.counts.total.toLocaleString(),`活 ${s.counts.alive} · 带原话 ${s.counts.evidenceBound}`)}${card('承诺 / PROMISES',s.counts.promises,`open ${s.counts.promisesOpen} · 规矩 ${s.counts.rules}`)}${card('待复核',s.counts.needsReview,`旧值 ${s.counts.oldValues}`)}${card('自动写',s.counts.auto,'待复核/已保留，不静默删')}</div>
+  <div class="panel"><h2>高权重卡（前 ${cards.returned} / ${cards.total}；只回预览）</h2>${cards.cards.map(c=>`<div class="row"><b>#${esc(c.id)} ${esc(c.title||'（无题）')}</b> ${c.rule?'<span class="pill">规矩</span>':''}${c.needsReview?'<span class="pill warn">待复核</span>':''}${c.supersededBy?`<span class="pill warn">旧值→#${esc(c.supersededBy)}</span>`:''}<div class="dim">${esc(c.preview||'')}</div><small>强度 ${esc(c.strength??'-')} · 召回 ${esc(c.recallCount??0)} · ${c.evidenceBound?'有原话指针':'无绑定'}</small></div>`).join('')}</div>
+  <div class="notice">完整卡面/证据/旧值/改口链仍在建；这里先证明数字和卡是实时读的，不是写死的。</div>`;
+}
+async function renderIdentity(){
+  const [id, auto, eps, props] = await Promise.all([j('panel/identity'), j('panel/autobiography?offset=0&limit=1500'), j('panel/episodes?limit=12'), j('panel/proposals')]);
+  const d=id.dirty;
+  const pv = p => `<div class="row"><b>${esc(p.id)}</b> · ${esc(p.target)} · ${esc(JSON.stringify(p.diff))} <small>${esc((p.basis||[]).map(b=>b.cardId??(b.rawRef&&b.rawRef.file)??'?').join(','))} · ${esc((p.at||'').slice(0,16))}</small> ${p.status==='pending'?`<div><button onclick="__propAct('reject','${esc(p.id)}')">退回</button> <button onclick="__propAct('approve','${esc(p.id)}')">批准（人批才落盘）</button></div>`:`<span class="pill">${esc(p.status)}</span>`}</div>`;
+  const propHtml = `<div class="panel"><h2>身份提案箱（模型只出提案 · 人批才落盘）</h2><div class="notice">沙箱预览动作：只写沙箱新根，不写 live；每轮≤1、7 天过期、无 basis 不落；核心字段不自动写。</div>
+    ${props.pending.length?props.pending.map(pv).join(''):'<div class="row dim">当前没有待批提案。模型改身份核心字段只能出提案，不能直写。</div>'}
+    ${props.recent.length?`<div class="dim" style="margin-top:8px">最近处理：</div>`+props.recent.slice(0,5).map(pv).join(''):''}
+    <div style="margin-top:12px"><div class="dim">新建一条提案（人也可以出提案，仍走审批）：</div>
+    <input id="propField" placeholder="字段：name/address/relationship/boundaries/goals/projects" style="width:280px;margin:6px 6px 0 0">
+    <input id="propValue" placeholder="值（数组用逗号分隔）" style="width:260px;margin:6px 6px 0 0">
+    <input id="propCard" placeholder="证据卡 id" style="width:100px;margin:6px 6px 0 0">
+    <input id="propRaw" placeholder="或 raw file:line（如 2026-12-26.jsonl:376）" style="width:250px;margin:6px 6px 0 0">
+    <button onclick="__propCreate()" style="margin-top:6px">出提案</button></div></div>`;
+  return `<div class="grid">${card('身份档', `v${id.identity.version??'?'}`, id.identity.name||'未写', true)}${card('关系 / 称呼', id.identity.relationship||'未写', d.addressWrong?'称呼待本人改':'')}${card('边界 / 目标', `${(id.identity.boundaries||[]).length} / ${(id.identity.goals||[]).length}`)}${card('自述 / 叙事', `${id.selfCount} 行`, `自传 ${auto.label} ${auto.totalChars.toLocaleString()} 字`)}</div>
+  ${d.addressWrong||d.relationshipEmpty||d.boundariesEmpty||d.personaTruncated?`<div class="warnbox"><b>脏值（不自动修）：</b>${[d.addressWrong&&'称呼=“'+d.addressValue+'”',d.relationshipEmpty&&'关系空',d.boundariesEmpty&&'边界空',d.personaTruncated&&'persona 截断'].filter(Boolean).map(esc).join('；')}</div>`:''}
+  <div class="panel"><h2>当前身份档（只读）</h2><div class="scr mono">${esc(JSON.stringify({name:id.identity.name,aliases:id.identity.aliases,relationship:id.identity.relationship,address:id.identity.address,tone:id.identity.tone,boundaries:id.identity.boundaries,goals:id.identity.goals,projects:id.identity.projects},null,1))}</div></div>
+  <div class="panel"><h2>自传 · ${esc(auto.label)}（${auto.totalChars.toLocaleString()} 字 / ${auto.totalLines} 行）</h2><div class="warnbox">${esc(auto.manualLabel)}。不写“0 字/未生成”。</div><div class="scr">${esc(auto.chunk)}</div></div>
+  <div class="panel"><h2>对话流水（最近 ${eps.returned} / 共 ${eps.total} 条；正文以 raw 为唯一正本）</h2>${eps.episodes.map(e=>`<div class="ep"><div class="who ${e.role==='assistant'?'me':''}">${e.role==='assistant'?'识胎':'他'}<br><small>${esc((e.at||'').slice(0,16))}</small></div><div>${esc(e.preview||'')}<br><small class="dim">${e.rawRef?`raw ${esc(e.rawRef.file)}:${esc(e.rawRef.line)}`:'legacy（无 rawRef）'}${e.legacy?' · legacy':''}</small></div></div>`).join('')}</div>
+  ${propHtml}`;
+}
+async function renderCons(){
+  const c=await j('panel/conservation');
+  return `<div class="grid">${card('身份 Φ_id','离线就绪',`运行态 ${c.runtime}`,true)}${card('记忆 Φ_mem','离线就绪','单卡残差 P1 .02 / P0 .10')}${card('情绪 Φ_emo','只作背景','真实 ≥50 轮再定阈')}${card('账本 / LEDGER',c.summary.total,'只追加、单写者、不进检索')}</div>
+  <div class="warnbox">运行态未接：只显示“离线判据就绪 / 运行态未接”，不显示“每轮通过”。单底座 ΔC 只内部记账；obsRank 标 synthetic。</div>
+  <div class="panel"><h2>最近账目</h2>${c.recent.length?c.recent.map(r=>`<div class="row"><span class="pill ${r.verdict==='block'?'bad':r.verdict==='warn'?'warn':'ok'}">${esc(r.verdict)}</span><b>${esc(r.kind)}</b> · ${esc(r.tier)} · ${esc(r.code)} <small>${esc(r.at)}</small></div>`).join(''):'<div class="row dim">还没有运行账；模块已测，等接链路。</div>'}</div>
+  <div class="panel"><h2>口径</h2>${(c.notes||[]).map(n=>`<div class="row dim">· ${esc(n)}</div>`).join('')}</div>`;
+}
+async function renderTurn(){
+  const t=await j('panel/turn');
+  if(!t.found)return `<div class="notice">还没有 turn 账。切 live 后每轮记一行（≤2KB，不存全文，只存 rawRef+chars+hash+preview）；没记就写 missing，不补过程。</div>`;
+  return `<div class="panel"><h2>最近一轮 · ${esc(t.turn.turnId)}</h2><div class="scr mono">${esc(JSON.stringify(t.turn,null,1))}</div></div><div class="notice">${esc(t.note)}</div>`;
+}
+async function render(tab){
+  $('.tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const v=$('#view');
+  try{
+    if(tab==='overview'){const s=await j('panel/state');STATE=s;$('#asof').textContent='asOf '+s.asOf;$('#view').innerHTML=renderOverview(s)}
+    else if(tab==='sea'){const [s,c]=await Promise.all([j('panel/state'),j('panel/cards?limit=20')]);$('#view').innerHTML=renderSea(s,c)}
+    else if(tab==='identity'){$('#view').innerHTML='加载中…';$('#view').innerHTML=await renderIdentity()}
+    else if(tab==='cons'){$('#view').innerHTML=await renderCons()}
+    else {$('#view').innerHTML=await renderTurn()}
+  }catch(e){v.innerHTML=`<div class="warnbox">读取失败：${esc(e.message)}</div>`}
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)render(b.dataset.tab)});
+window.__propAct = async (op,id) => {
+  try { const r=await fetch('panel/proposals/'+op,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id})}); const jj=await r.json(); if(!jj.ok) alert('失败：'+JSON.stringify(jj.errors||jj.error||jj)); render('identity') } catch(e){ alert('失败：'+e.message) }
+};
+window.__propCreate = async () => {
+  const field=($('#propField')?.value||'').trim(), rawVal=($('#propValue')?.value||'').trim(), card=($('#propCard')?.value||'').trim(), raw=($('#propRaw')?.value||'').trim();
+  if(!field||!rawVal){ alert('字段和值都要填'); return }
+  const target = ['goals','projects'].includes(field) ? field : 'identity';
+  let value = rawVal; if(['aliases','boundaries','goals','projects'].includes(field)) value = rawVal.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  const basis=[];
+  if(card) basis.push({cardId:Number(card)});
+  if(raw && raw.includes(':')){ const i=raw.lastIndexOf(':'); basis.push({rawRef:{file:raw.slice(0,i),line:Number(raw.slice(i+1))}}) }
+  if(!basis.length){ alert('至少给一个证据卡 id 或 raw file:line'); return }
+  try { const r=await fetch('panel/proposals/create',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target,diff:{[field]:value},basis})}); const jj=await r.json(); if(!jj.ok){ alert('失败：'+JSON.stringify(jj.errors||jj)); return } render('identity') } catch(e){ alert('失败：'+e.message) }
+};
+render('overview');
+</script>
+</body>
+</html>

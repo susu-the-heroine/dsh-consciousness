@@ -22,7 +22,31 @@ window.__ModuleLoader__.load({
     const SRC = '/consciousness'
     const GOLD = '#c8b282'
 
-    function Shell({ height }) {
+    /**
+     * 2026-12-28 收尾 G9：主入口 iframe 跟当前窗口的会话走。
+     * DSH main 槽是 root-scoped（没有 sessionId prop），但标准 props 里有 useSessions；
+     * 当前主视图会话 = 列表里 retainedBy.mainView > 0 的那条（DSH 自己的 UiSessionStatus 也这么找）。
+     * 拿到就带 ?sid=，服务端 /consciousness 会按绑定表 302 到对应海；拿不到就不带，服务端回退
+     * env DSH_SESSION_ID + 绑定表（多窗口下进程 env 只指向一个会话，可能回 main，见报告）。
+     */
+    function useBoundSrc(props) {
+      let sid = ''
+      try {
+        if (props && props.sessionId) sid = String(props.sessionId)
+        else if (props && typeof props.useSessions === 'function') {
+          sid = props.useSessions((s) => {
+            try {
+              const rows = Object.values((s && s.byId) || {})
+              const hit = rows.find((r) => (((r && r.retainedBy) || {}).mainView || 0) > 0)
+              return hit ? String(hit.id || hit.sessionId || '') : ''
+            } catch (e) { return '' }
+          }) || ''
+        }
+      } catch (e) { sid = '' }
+      return sid ? SRC + '?sid=' + encodeURIComponent(sid) : SRC
+    }
+
+    function Shell({ height, src = SRC, title = '识海' }) {
       return h(
         'div',
         {
@@ -52,7 +76,7 @@ window.__ModuleLoader__.load({
           h(
             'a',
             {
-              href: SRC,
+              href: src,
               target: '_blank',
               rel: 'noreferrer',
               style: { color: GOLD, textDecoration: 'none', cursor: 'pointer' },
@@ -73,8 +97,8 @@ window.__ModuleLoader__.load({
             },
           },
           h('iframe', {
-            src: SRC,
-            title: '识海',
+            src,
+            title,
             style: { width: '100%', height: '100%', border: 0, display: 'block' },
           }),
         ),
@@ -82,17 +106,17 @@ window.__ModuleLoader__.load({
     }
 
     /** 设置页里的版本 */
-    function SettingsPanel() {
-      return h(Shell, { height: 'calc(100vh - 170px)' })
+    function SettingsPanel(props) {
+      return h(Shell, { height: 'calc(100vh - 170px)', src: useBoundSrc(props) })
     }
 
     /** 侧边栏整页版本 */
-    function MainPage() {
-      return h(Shell, { height: '100%' })
+    function MainPage(props) {
+      return h(Shell, { height: '100%', src: useBoundSrc(props) })
     }
 
     /** 侧边栏图标：一个金色圆环里一个字，不依赖图片资源 */
-    function Icon({ size = 20, active }) {
+    function Icon({ size = 20, active, glyph = '识' }) {
       const s = Number(size) || 20
       return h(
         'div',
@@ -114,7 +138,7 @@ window.__ModuleLoader__.load({
             boxSizing: 'border-box',
           },
         },
-        '识',
+        glyph,
       )
     }
 
@@ -145,7 +169,7 @@ window.__ModuleLoader__.load({
 
         safe('main', () =>
           slots.inject('main', () =>
-            slots.register({ name: 'main', key: ID }, () => h(MainPage)),
+            slots.register({ name: 'main', key: ID }, (props) => h(MainPage, props)),
           ),
         )
 
@@ -153,7 +177,7 @@ window.__ModuleLoader__.load({
           slots.inject('settings.section', () =>
             slots.register(
               { name: 'settings.section', id: ID, order: 41, label: '识海' },
-              () => h(SettingsPanel),
+              (props) => h(SettingsPanel, props),
             ),
           ),
         )

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>识海 · 识海</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>识海</title><link rel="icon" href="data:,">
 <style>
 :root{
   --bg0:#05070b; --bg1:#0a0e16;
@@ -17,11 +17,20 @@ canvas{display:block;cursor:grab}
 canvas:active{cursor:grabbing}
 
 #top{position:fixed;left:34px;top:28px;pointer-events:none;z-index:3}
+/* 2026-12-28：左上角标题区衬底。Canvas 节点标签会漂到标题/统计行底下，没有衬底时透出来像重影 */
+#top::before{content:'';position:absolute;left:-46px;top:-34px;right:-132px;bottom:-52px;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(5,7,11,.985) 0%,rgba(5,7,11,.975) 62%,rgba(5,7,11,.9) 82%,rgba(5,7,11,.55) 94%,rgba(5,7,11,0) 100%);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 8%,#000 88%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 8%,#000 88%,transparent 100%)}
+#backHome{position:fixed;left:34px;top:124px;z-index:9;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(217,182,117,.42);background:rgba(7,12,19,.78);backdrop-filter:blur(10px);color:#f2e7d2;font-size:12px;letter-spacing:.06em;text-decoration:none;box-shadow:0 8px 28px rgba(0,0,0,.35);transition:border-color .2s ease,background .2s ease,color .2s ease}
+#backHome:hover{border-color:rgba(246,227,188,.85);background:rgba(22,20,14,.9);color:#fff}
+@media(max-width:820px){#backHome{left:10px;top:96px;padding:6px 11px;font-size:10.5px}}
 #top h1{margin:0;font-size:22px;font-weight:500;letter-spacing:.5em;color:#f0ead9;
   font-family:"Noto Serif SC","Source Han Serif SC","SimSun",serif;
   text-shadow:0 0 34px rgba(200,178,130,.28)}
 #top .s{margin-top:9px;font-size:10px;letter-spacing:.28em;color:#6b7688;text-transform:uppercase;
   font-variant-numeric:tabular-nums}
+#top .kicker{margin-top:6px;font-size:10px;letter-spacing:.24em;color:#7e94ad}
 
 #legend{position:fixed;left:34px;bottom:104px;font-size:10.5px;letter-spacing:.14em;color:#5b82ac;
   display:flex;gap:18px;align-items:center;z-index:3}
@@ -608,7 +617,10 @@ body.demo #expAll,body.demo #expSnap,body.demo #impBtn{display:none!important}
   /* 顶栏缩水 */
   #top{left:14px;top:14px}
   #top h1{font-size:16px;letter-spacing:.3em}
+  #top .kicker{font-size:8.5px;letter-spacing:.16em;margin-top:4px}
   #top .s{font-size:8.5px;letter-spacing:.14em;margin-top:5px}
+  #top::before{right:-48px;bottom:-40px;
+    background:linear-gradient(90deg,rgba(5,7,11,.985) 0%,rgba(5,7,11,.97) 70%,rgba(5,7,11,.9) 90%,rgba(5,7,11,0) 100%)}
   #stat{right:14px;top:16px;gap:4px}
   #stat .pl .bar{width:38px}
   #stat .pl .k{width:18px;font-size:7.5px}
@@ -653,12 +665,12 @@ body.demo #expAll,body.demo #expSnap,body.demo #impBtn{display:none!important}
 <div id="stat"></div>
 
 <div id="grain"></div>
-<div id="top"><h1>识海</h1><div style="font-size:10px;letter-spacing:.18em;color:#4a6683;margin-top:5px">识海</div><div class="s" id="s"></div></div>
+ <a id="backHome" href="/consciousness?sea=main" data-tip="回到识海主页">← 回识海主页</a>
+<div id="top"><h1>识海</h1><div class="kicker">识海</div><div class="s" id="s"></div></div>
 <div id="snapNote" style="display:none;position:fixed;left:34px;bottom:34px;z-index:4;
   font-size:10.5px;letter-spacing:.06em;color:#41586f;line-height:1.8">
   这是一个 AI 的记忆球 · 每一颗是一条（今日摄入）<br>点神经看全文，搜一句它会自己亮
 </div>
-<div id="seas"></div>
 <div id="legend"></div>
 <div id="beat"><span class="bl">24h</span><div class="bbars" id="beatBars"></div></div>
 <div id="guideBtn">使用指南</div>
@@ -694,7 +706,7 @@ body.demo #expAll,body.demo #expSnap,body.demo #impBtn{display:none!important}
     <div class="fr-l">
       <div class="fr-i"><b>中间那个球</b>就是她。里面五个器官：心、肺、肝、海马体、杏仁核。</div>
       <div class="fr-i"><b>球上发光的点</b>是一条记忆的神经末梢。鼠标移上去看它是什么，点开能改。</div>
-      <div class="fr-i"><b>左侧</b>是识海列表，<b>右侧</b>是记忆流（最近记了什么）。</div>
+      <div class="fr-i"><b>海切换</b>已搬到主页（识海 v0.4）；星图只看当前海，<b>右侧</b>是记忆流（最近记了什么）。</div>
       <div class="fr-i"><b>底部</b>能搜、能导入导出、能进归档和故事线。</div>
     </div>
     <div class="fr-b"><button id="frOk">知道了</button></div>
@@ -787,11 +799,11 @@ body.demo #expAll,body.demo #expSnap,body.demo #impBtn{display:none!important}
 
   <p><b>导出</b><br>「导出全部」把整个识海导成一份文本，复制到剪贴板。「存快照」生成一个能单独打开的网页，别人拿到直接能看能转，改不了。<br>这两样都是<b>看着方便</b>。真要换台机器，在对话里说一句「把记忆导出成文本」——一条一个文件，记事本能开；到了新机器上，说「把导出的记忆装回来」，装成一个新识海。装回来这件事没按钮，只能用嘴说。</p>
 
-  <p><b>改和删</b><br>卡片右下「编辑」能改标题、正文、分类，还能补一句「现在的看法」——不覆盖原文，往后叠，留着时间差。编辑框里「删除」是把这条沉到球心，变成一颗暗点，不参与搜索；想真删就去识海设置里「清空已沉底的记忆」。</p>
+<p><b>改和删</b><br>卡片右下「编辑」能改标题、正文、分类，还能补一句「现在的看法」——不覆盖原文，往后叠，留着时间差。编辑框里「删除」是把这条沉到球心，变成一颗暗点，不参与搜索；「清空已沉底的记忆」目前只从 data.json 移除沉底卡：raw 原话和旧备份不删，向量不动，SQLite 镜像会同步剔除沉底行。这不算全清；要彻底删等「真删除」步骤（先备份、给收据）。</p>
 
   <p><b>后悔了怎么办</b><br>每次写入之前都自动存一份，留 14 天。识海设置（每行右边那个「✎」）里有「历史版本」，点「恢复」两次确认，就回到那一版。</p>
 
-  <p><b>怎么新建、怎么绑窗口</b><br>左上列表最下面「＋ 新建识海」，起名，选它归哪个窗口。归了窗口，那个窗口写的记忆就进这颗球。绑错了点「✎」重选，别把同一个窗口绑给两个识海。</p>
+  <p><b>海与绑窗口</b><br>海与绑窗口已搬到主页（识海 v0.4 的海切换器）；星图只看当前海，从主页切海后再进星图。</p>
 
   <p><b>数据在哪</b><br>每个识海一个目录，在 <b>.dsh\consciousness-seas\</b> 下面，一个 data.json 装全部。备份在 <b>.dsh\consciousness-backups\</b>。要搬走就拷这两个目录。</p>
 
@@ -815,7 +827,7 @@ body.demo #expAll,body.demo #expSnap,body.demo #impBtn{display:none!important}
   <div id="trace"><div class="card"><div class="t" style="color:#3f678e">在上面输入一句话，看看会唤起什么</div></div></div>
 
   <h2 style="margin-top:26px">她现在什么情绪</h2>
-  <div id="dimLine" style="font-size:12.5px;color:#7fa8c8;margin:-6px 0 8px">底子：翻开中…</div>
+<div id="dimLine" style="font-size:12.5px;color:#7fa8c8;margin:-6px 0 8px">这会儿：翻开中…</div>
   <div id="emoPanel">
     <div class="ep-body" id="epBody"></div>
   </div>
@@ -842,6 +854,7 @@ body.demo #expAll,body.demo #expSnap,body.demo #impBtn{display:none!important}
     <span id="cnt">—</span>
     <span class="sep"></span>
     <span class="grp">数据</span>
+ <a class="mini gold" id="homeBtn" href="/consciousness?sea=main" data-tip="回到识海主页（新面板）">← 回主页</a>
     <button class="mini" id="impBtn" data-tip="把旧对话粘进来，批量变成记忆">↓ 导入</button>
     <button class="mini" id="expAll" data-tip="把整个识海的记忆导成一份清单">↑ 导出</button>
     <button class="mini" id="expSnap" data-tip="存成一个能单独打开的网页，别人也能看">◻ 快照</button>
@@ -1114,15 +1127,15 @@ function rOf(p){
   const stat  = document.getElementById('stat');
   if(!panel || !body || !stat) return;
 
-  // 51 种的显示名。跟 emotion.js 里一一对应，界面这边只要一张表。
+  // 53 种的显示名。跟 emotion.js 里一一对应，界面这边只要一张表。
   const NAME = {
-    fierce:'炸毛护人', angry:'生气', disdain:'看不上', jealous:'酸', disgusted:'嫌',
+    fierce:'炸毛护人', angry:'生气', irritated:'烦', disdain:'看不上', jealous:'酸', disgusted:'嫌',
     hurt:'委屈', sad:'难过', lonely:'孤独', dejected:'提不起劲', guilty:'愧疚',
     ashamed:'羞耻', numb:'麻木', drained:'空了', tired:'累', bored:'没意思',
     anxious:'焦虑', nervous:'紧张', scared:'怕', impatient:'急得不行', restless:'坐不住',
     worried:'惦记', tense:'心里不踏实',
     joy:'高兴', happy:'轻快', moved:'感动', eager:'迫不及待', curious:'好奇',
-    proud:'得意', shy:'害臊', soft:'心软', calm:'满足', fond:'亲近',
+    proud:'得意', shy:'害臊', soft:'心软', tender:'心疼', calm:'满足', fond:'亲近',
     sour:'酸', queasy:'膈应', jittery:'发虚', heady:'上头', stuffed:'堵得慌',
     tastebad:'不是滋味', hollow:'心里空', pumped:'来劲', pent:'憋着', light:'松快',
     concede:'服气', defy:'不服', lucky:'侥幸', sore:'心疼', dread:'犯怵',
@@ -1132,7 +1145,7 @@ function rOf(p){
 
   function colorOf(k, v){
     // 正性暖、负性冷。强度越高越亮。
-    const POS = ['joy','happy','moved','eager','curious','proud','shy','soft','calm','fond',
+    const POS = ['joy','happy','moved','eager','curious','proud','shy','soft','tender','calm','fond',
                  'pumped','light','lucky','concede'];
     const warm = POS.indexOf(k) >= 0;
     const a = Math.max(.35, Math.min(1, .4 + v * .6));
@@ -1164,22 +1177,23 @@ function rOf(p){
 
   function paint(h){
     const mix = h.mix || {};
-    const arr = Object.entries(mix).sort(function(a,b){ return b[1]-a[1]; });
+    // 2026-12-26：只把真正活着的情绪算进来；阈值以下的残值不算「在场」。
+    const arr = Object.entries(mix).filter(function(x){ return Number(x[1]) > 0.02; }).sort(function(a,b){ return b[1]-a[1]; });
 
     let html = '';
 
     // 左边：一句话 + PAD + 八分区
     html += '<div class="ep-left">';
     // 大词和括号分两行：三个字跟括号挤一行，会被顶得又紧又花
-    const _wt = String(h.moodText || '平静');
+    const _wt = arr.length ? String(h.moodText || '有情绪') : '平静';
     const _mm = _wt.match(/^(.+?)（(.+)）$/);
     html += '<div class="ep-word">' + (_mm ? _mm[1] : _wt) + '</div>';
     if (_mm) html += '<div class="ep-sub" style="margin-top:-2px">' + _mm[2] + '</div>';
-    html += '<div class="ep-sub">' + (arr.length ? (arr.length + ' 种同时在场') : '这会儿没有明显的情绪名字（底子见上面那行）') + '</div>';
+    html += '<div class="ep-sub">' + (arr.length ? (arr.length + ' 种同时在场') : '这会儿没有明显的情绪名字（见上面那行）') + '</div>';
 
     // PAD
     const pad = h.pad || null;
-    if (pad) {
+    if (arr.length && pad) {
       const mk = function(k, label, lo, hi){
         // PAD 是 -1..1，画成 0..100 的条
         const v = Math.max(-1, Math.min(1, Number(pad[k]) || 0));
@@ -5115,7 +5129,7 @@ let edState=null;
       '<input id="edName" class="ed-input" placeholder="名字" maxlength="40">'+
       '<select id="edWin" class="ed-select"><option value="">不绑定窗口</option></select>'+
       '<div style="display:flex;gap:8px;margin-bottom:8px">'+
-        '<button id="edPurge" style="cursor:pointer;font-size:10.5px;color:#c98b8b;background:transparent;border:1px solid rgba(200,122,122,.3);border-radius:6px;padding:4px 10px;font-family:inherit">清空已沉底的记忆</button>'+
+        '<button id="edPurge" style="cursor:pointer;font-size:10.5px;color:#c98b8b;background:transparent;border:1px solid rgba(200,122,122,.3);border-radius:6px;padding:4px 10px;font-family:inherit">清空沉底（只删 data.json）</button>'+
         '<button id="edHist" style="cursor:pointer;font-size:10.5px;color:#8fb3d6;background:transparent;border:1px solid rgba(120,180,240,.3);border-radius:6px;padding:4px 10px;font-family:inherit">历史版本</button>'+
       '</div>'+
       '<div id="edHistList" style="font-size:10.5px;color:#6f8fad;line-height:2;max-height:150px;overflow:auto"></div>'+
@@ -5188,16 +5202,16 @@ let edState=null;
     let purgeArmed=false;
     const pg=document.getElementById('edPurge');
     if(pg) pg.addEventListener('click',function(){
-      if(!purgeArmed){ purgeArmed=true; pg.textContent='确定清掉？不可恢复'; return; }
+      if(!purgeArmed){ purgeArmed=true; pg.textContent='确定只清 data.json？raw/备份/向量还在'; return; }
       pg.textContent='清理中…'; pg.disabled=true;
       fetch('/consciousness/purge',{
         method:'POST', headers:{'content-type':'application/json'},
         body:JSON.stringify({sea:it.id})
       }).then(function(r){return r.json();}).then(function(j){
-        pg.textContent='清空已沉底的记忆'; pg.disabled=false;
-        if(j&&j.ok){ toast(j.removed?('清掉 '+j.removed+' 条'):'没有沉底的'); setTimeout(function(){location.reload();},700); }
+        pg.textContent='清空沉底（只删 data.json）'; pg.disabled=false;
+        if(j&&j.ok){ toast(j.removed?('data.json 清掉 '+j.removed+' 条；raw/备份未删，镜像同步重建'):'没有沉底的'); setTimeout(function(){location.reload();},900); }
         else toast((j&&j.error)||'没清成');
-      }).catch(function(){ pg.textContent='清空已沉底的记忆'; pg.disabled=false; toast('接口没通'); });
+      }).catch(function(){ pg.textContent='清空沉底（只删 data.json）'; pg.disabled=false; toast('接口没通'); });
     });
     fetch('/consciousness/windows',{cache:'no-store'})
       .then(function(r){return r.json();})
@@ -5579,8 +5593,9 @@ if(/(?:^|[?&])demo=1/.test(location.search)){
       .then(function(j){
         if (!j || !j.ok) return;
         LEVEL = j.level || 'low';
-        var t = j.dimText || '平';
-        el('ivNow').innerHTML = '挺<em>' + esc(t.replace(/^挺/,'')) + '</em>';
+        var t = j.dimText || '平静';
+        // 2026-12-26：dimText 现在是一句完整人话（没情绪就是「平静」），不再硬拼「挺发空」。
+        el('ivNow').textContent = t;
         drawBars(j.dims);
         drawPre(j.preoccupations);
         drawFlow(j.thoughts);
@@ -6686,7 +6701,7 @@ if(/(?:^|[?&])demo=1/.test(location.search)){
     var id = new URLSearchParams(location.search).get('id') || 'main'
     fetch('/consciousness/inner-data?sea=' + encodeURIComponent(id), { cache: 'no-store' })
       .then(function (r) { return r.json() })
-      .then(function (j) { if (j && j.dimText) el.textContent = '底子：' + j.dimText })
+      .then(function (j) { if (j && j.dimText) el.textContent = '这会儿：' + j.dimText })
       .catch(function () {})
   }
   fill(); setInterval(fill, 20000)
@@ -7175,6 +7190,8 @@ setInterval(function(){ try{ if(window.__LIB_REBUILD) window.__LIB_REBUILD(); }c
     try{ balls[0].name = n; }catch(e){}
     var h = document.querySelector('#top h1');
     if(h && n.length <= 12) h.textContent = n;
+    // 2026-12-28：标签页标题别再是「识海 · 识海」；跟着海名走
+    try{ document.title = n === '识海' ? '识海' : (n + ' · 识海'); }catch(e){}
   }
   fetch('/consciousness/seas', {cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     var seas = Array.isArray(j) ? j : (j && j.seas) || [];
@@ -7190,6 +7207,20 @@ setInterval(function(){ try{ if(window.__LIB_REBUILD) window.__LIB_REBUILD(); }c
   }
   pollShitai();
   setInterval(pollShitai, 10000);
+})();
+</script>
+<script>
+// 2026-12-28：星图只看当前海。旧页工具栏里写死 id=main 的入口（归档/故事线/工作台）跟着 ?id= 走，
+// 从主页切到别的海再进星图，不再串回 main。其它旧功能/样式不动。
+(function(){
+  var sea = new URLSearchParams(location.search).get('id') || new URLSearchParams(location.search).get('sea') || 'main';
+  ['archBtn','storyBtn','workBtn','backHome','homeBtn'].forEach(function(id){
+    if(id==='backHome'||id==='homeBtn'){ var hb=document.getElementById(id); if(hb) hb.setAttribute('href','/consciousness?sea='+encodeURIComponent(sea)); return }
+    var a = document.getElementById(id);
+    if(!a) return;
+    var h = a.getAttribute('href') || '';
+    if(h.indexOf('id=') >= 0) a.setAttribute('href', h.replace(/([?&]id=)[^&]*/, '$1' + encodeURIComponent(sea)));
+  });
 })();
 </script>
 </body></html>

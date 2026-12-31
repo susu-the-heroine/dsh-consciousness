@@ -13,11 +13,14 @@
  * 不含任何人的私人记忆，也不读识海库；只读你给的文件。
  */
 import { readFileSync, existsSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { aiflavor, flavorLine } from '../lib/aiflavor.js'
+import { aiflavor, flavorLine, FLAVOR_KINDS } from '../lib/aiflavor.js'
+import { HOME } from '../lib/paths.js'
+import { localDay } from '../lib/day.js'
 
-const KINDS = ['定义腔', '列举腔', '总结腔', '解释腔', '空话腔', '元话语', '判断腔', '冒号断言', '定性腔', '排比腔', '空转腔']
+// 2026-12-04 审计：这份清单原来手抄自 aiflavor 的规则表——加一条新的腔，这里不会跟着变。
+// 现在直接用 aiflavor 导出的那份。
+const KINDS = FLAVOR_KINDS
 const BAD = 0.35 // 与 lib/replycheck.js 同一个阈值
 
 function lines(path) {
@@ -74,7 +77,7 @@ function drift(a, b) {
 }
 
 function trend() {
-  const log = join(homedir(), '.dsh', 'consciousness-flavor-log.jsonl')
+  const log = join(HOME, '.dsh', 'consciousness-flavor-log.jsonl')
   if (!existsSync(log)) { console.log('  还没有日志：' + log + '\n  跑几轮对话再来看。'); return }
   const rows = readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l) } catch { return null } }).filter(Boolean)
   const judged = rows.filter((r) => typeof r.score === 'number')
@@ -82,7 +85,8 @@ function trend() {
   if (!judged.length) { console.log('  日志里还没有判定行。'); return }
   const byDay = {}
   for (const r of judged) {
-    const d = new Date(r.at).toISOString().slice(0, 10)
+    // 2026-12-04：日志是按本地日记的，这里用 toISOString（UTC）分组—— UTC 那八个钟头里的记录会算到前一天。
+    const d = localDay(Number(r.at) || Date.now())
     const o = byDay[d] || { n: 0, bad: 0 }
     o.n++; o.bad += Number(r.bad) || 0
     byDay[d] = o
@@ -94,7 +98,7 @@ function trend() {
     console.log('    ' + d + '：' + o.n + ' 轮，有腔 ' + o.bad + '（' + Math.round(o.bad / o.n * 100) + '%）')
   }
   // 对基线、对上次
-  const base = join(homedir(), '.dsh', 'consciousness-baseline.json')
+  const base = join(HOME, '.dsh', 'consciousness-baseline.json')
   try {
     if (existsSync(base)) {
       const b = JSON.parse(readFileSync(base, 'utf8'))

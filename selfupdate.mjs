@@ -96,14 +96,16 @@ export function createSelfUpdate({ packageRoot }) {
     // 先查 npm（发布在哪就以哪为准），查不到再回落到仓库
     const name = String(meta.name || '')
     if (name) {
+      // 2026-12-04 审计：这个 8 秒的 abort 定时器只在 fetch 成功那一行走 clearTimeout——
+      // 超时/抛错时它就干挂着（虽然只挂到超时点，但一段路里两个写法、一个 finally 一个没有，迟早出错）。
+      let timer = null
       try {
         const ctrl = new AbortController()
-        const timer = setTimeout(() => ctrl.abort(), TIMEOUT)
+        timer = setTimeout(() => ctrl.abort(), TIMEOUT)
         const res = await fetch('https://registry.npmjs.org/' + encodeURIComponent(name), {
           signal: ctrl.signal,
           headers: { accept: 'application/vnd.npm.install-v1+json' },
         })
-        clearTimeout(timer)
         if (res.ok) {
           const reg = await res.json()
           const latest = String((reg && reg['dist-tags'] && reg['dist-tags'].latest) || '')
@@ -123,6 +125,8 @@ export function createSelfUpdate({ packageRoot }) {
         }
       } catch {
         /* npm 不通就回落到仓库 */
+      } finally {
+        if (timer) clearTimeout(timer)
       }
     }
 

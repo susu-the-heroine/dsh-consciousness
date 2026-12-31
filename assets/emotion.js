@@ -30,6 +30,9 @@ export const EMOTIONS = {
   // —— 强烈负性，带攻击性 ——
   fierce:   { label: '炸毛护人',   p: [-0.40, 0.80, 0.55], half: 25 },
   angry:    { label: '生气',       p: [-0.55, 0.65, 0.45], half: 35 },
+  // 2026-12-26：六状态、appraise、moodword、UI 都认「烦/irritated」，51 词表里却没有它；
+  // 以前规则判出 irritated 时 feel() 直接忽略 → mix 空、mood 落 calm。补上（52 词）。
+  irritated:{ label: '烦',         p: [-0.35, 0.55, 0.35], half: 30 },
   disdain:  { label: '看不上',     p: [-0.30, 0.45, 0.50], half: 70 },
   jealous:  { label: '酸',       p: [-0.42, 0.42, -0.32], half: 40 },
   disgusted:{ label: '嫌',         p: [-0.60, 0.35, 0.20], half: 60 },
@@ -65,6 +68,9 @@ export const EMOTIONS = {
   proud:    { label: '得意',       p: [0.55, 0.45, 0.65], half: 40 },
   shy:      { label: '害臊',       p: [0.35, 0.40, -0.35], half: 35 },
   soft:     { label: '心软',       p: [0.45, -0.15, 0.05], half: 80 },
+  // 2026-12-26：共情层（empathy.js）一直返回 tender，但词表里没有它 → feel() 静默忽略，
+  // 心疼 30–45 秒就消失，审计里 10/11 条「emo 非 calm 但 mix 空」都是它。补进来（53 词）。
+  tender:   { label: '心疼',       p: [-0.15, 0.25, -0.10], half: 90 },
   calm:     { label: '满足',       p: [0.40, -0.30, 0.30], half: 100 },
   fond:     { label: '亲近',       p: [0.55, -0.05, 0.20], half: 300 },
 

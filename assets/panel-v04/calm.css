@@ -1,0 +1,329 @@
+/* ============================================================================
+   CALM · 减负层：一屏只留一个重点
+   - 去掉星点、光晕堆叠、金边、重复 HUD 和页头装饰。
+   - 面板/卡片统一成「近黑底 + 1px 灰线」；金色只留给大标题、关键数字、主按钮。
+   - 总览三块预览压成「两块入口摘要」；详细内容在各自页里，不丢。
+   ========================================================================== */
+
+/* 背景：一层极淡的暖光，别的全撤 */
+html body{background:#04060a!important}
+html body::before{
+  background:
+    radial-gradient(1100px 660px at 76% -8%,rgba(232,201,143,.085),transparent 62%),
+    #04060a!important;
+}
+html body::after,html body .noise,html body #stDust{display:none!important}
+
+/* 顶栏：扁平、安静 */
+html body .topbar{
+  height:64px!important;padding-left:44px!important;padding-right:44px!important;
+  background:rgba(4,6,10,.92)!important;border-bottom:1px solid rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(14px)!important;
+}
+/* 主页：顶栏不压黑条，也不盖在球上——让球和顶栏同一层，滚走就滚走 */
+html body[data-cine-view="overview"] .topbar{
+  position:absolute!important;
+  background:transparent!important;
+  border-bottom:0!important;
+  backdrop-filter:none!important;
+}
+html body .brand .seal{box-shadow:none!important;background:radial-gradient(circle at 34% 26%,#f4e3c2,#d8b477 60%,#9c7336)!important}
+html body .brand b{color:#f2ecdf!important}
+html body .brand small{color:#7f7a6e!important}
+html body .mainnav{gap:2px!important;margin-left:14px!important}
+html body .mainnav button{font-size:13.5px!important;color:#9d988c!important;padding:8px 13px!important}
+html body .mainnav button:hover{color:#f2ecdf!important}
+html body .mainnav button.on{color:#f6e8cc!important}
+html body .mainnav button.on:after{background:rgba(232,201,143,.75)!important;left:13px!important;right:13px!important}
+html body .pill,html body .morebtn,html body select{
+  border-color:rgba(255,255,255,.11)!important;background:rgba(255,255,255,.025)!important;color:#bdb7a8!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+}
+html body .pill .dot{background:#d8b97f!important;box-shadow:none!important}
+
+/* 页头：金色大字保留，去掉多余装饰 */
+html body .page-wrap,
+html body #pageMemory,html body #pageIdentity,html body #pageConservation,html body #pageTurn{
+  max-width:none!important;padding:78px 44px 44px!important;
+}
+html body .page-hero .kicker,html body .kicker{color:#9b8b6d!important;letter-spacing:.18em!important;font-size:10.5px!important;margin-bottom:14px!important}
+html body .page-hero h1,html body #pageMemory h1,html body #pageIdentity h1,html body #pageConservation h1,html body #pageTurn h1{
+  font-size:clamp(58px,5vw,80px)!important;letter-spacing:.05em!important;margin-bottom:10px!important;
+  filter:none!important;
+}
+html body .page-hero h1::after{content:""!important;color:#e2c48c!important;-webkit-text-fill-color:#e2c48c!important;text-shadow:none!important}
+html body .page-hero .sub,html body .page-hero p{font-size:15px!important;line-height:1.8!important;color:#b9b3a5!important;max-width:880px!important}
+html body .stamps{display:none!important}
+.cine-motif,.cine-hud,.cine-scroll,#v-overview .hero-side{display:none!important}
+
+/* 面板 / 卡片：统一成安静的「近黑 + 细灰线」 */
+html body .glass,html body #v-overview .panel,html body .mcard,html body .mem-sum,
+html body .v04id-life,html body [class*="v04sl-card"],html body .v04id-docket,
+html body .cons-card,html body .tr-panel,html body .tr-query-card,html body .tstep{
+  background:rgba(255,255,255,.018)!important;
+  border:1px solid rgba(255,255,255,.075)!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+html body .panel{padding:20px 22px!important;border-radius:14px!important;margin-bottom:14px!important}
+html body .sec-head{margin-bottom:14px!important}
+html body .sec-head .kicker,html body .sec-head .eyebrow{margin-bottom:5px!important}
+html body .sec-head h2{font-size:26px!important;color:#f3ecdd!important;margin-bottom:4px!important}
+html body .sec-head .sub{font-size:12.5px!important;color:#918b7e!important}
+html body .chip,html body .stamp{
+  border-color:rgba(255,255,255,.1)!important;background:transparent!important;
+  color:#a8a294!important;font-size:10.5px!important;
+}
+html body .chip b{color:#e4d9c4!important}
+html body .tab{color:#99948a!important;font-size:12.5px!important;padding:7px 11px!important}
+html body .tab.on{color:#f5ead6!important;background:transparent!important}
+html body .tab.on:after{background:rgba(232,201,143,.7)!important}
+html body .tab b{color:#7e796e!important}
+html body .searchwrap{background:rgba(255,255,255,.025)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
+html body .mcard{border-radius:12px!important;transition:border-color .2s!important;min-height:0}
+html body .mcard:hover{transform:none!important;border-color:rgba(232,201,143,.36)!important;box-shadow:none!important}
+html body .mcard h3{font-size:18px!important;color:#f1ebdd!important;margin-bottom:6px!important}
+html body .mcard p{font-size:12.5px!important;line-height:1.75!important;color:#a49e90!important}
+html body .mcard .meta{font-size:10.5px!important;color:#807b6f!important}
+html body .mcard .meta .tag{color:#c9b791!important}
+html body .mcard .mfoot{color:#7a756a!important;font-size:10px!important}
+html body .page-foot,html body .st-mem-cap{color:#7a756a!important;font-size:10.5px!important}
+
+/* ============================================================
+   总览：hero（大球）+ 账带 + 记忆预览 2 张 + 两条入口
+   ============================================================ */
+html body #v-overview .hero.v04ov-hero{height:640px!important;min-height:640px!important;background:#04060a!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
+html body #v-overview .hero::before{
+  background:
+    linear-gradient(90deg,rgba(4,6,10,.96) 0%,rgba(4,6,10,.90) 26%,rgba(4,6,10,.52) 45%,rgba(4,6,10,.06) 60%,transparent 72%),
+    linear-gradient(180deg,transparent 0%,transparent 64%,rgba(4,6,10,.82) 100%)!important;
+}
+html body #v-overview .hero-copy{padding:98px 0 0 44px!important;width:min(720px,46vw)!important}
+html body #v-overview .hero-copy .eyebrow{color:#9b8b6d!important;letter-spacing:.18em!important;font-size:10.5px!important}
+html body #v-overview .hero-copy h1{font-size:clamp(88px,7.8vw,128px)!important;margin-bottom:16px!important;filter:none!important}
+html body #v-overview .hero-copy h1::after{content:""!important}
+html body #v-overview .hero-copy .lede,html body #v-overview .hero-copy p{font-size:16px!important;line-height:1.85!important;color:#c3bdaf!important;max-width:610px!important;margin-bottom:18px!important}
+html body #v-overview .hero-copy .searchwrap{max-width:520px!important;margin-bottom:16px!important;height:50px!important}
+html body #v-overview .hero-actions{margin-bottom:0!important}
+html body #v-overview .hero-copy .lenses{display:none!important}
+html body #v-overview .btn-primary{border-radius:10px!important;box-shadow:none!important;padding:11px 20px!important}
+html body #v-overview .btn-quiet{border-radius:10px!important;padding:10px 18px!important;background:transparent!important}
+html body #v-overview .v04fin-ledger{padding:12px 0 8px!important;background:#05070a!important;border-top:1px solid rgba(255,255,255,.07)!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
+html body #v-overview #v04ovInstrument{padding:0 44px!important;max-width:none!important}
+html body #v-overview .v04ov-stats{padding-bottom:10px!important;margin-bottom:8px!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
+html body #v-overview .v04ov-k{font-size:11px!important;color:#8d887d!important}
+html body #v-overview .v04ov-v b{font-size:34px!important;color:#f4eddf!important}
+html body #v-overview .v04ov-v i{font-size:10px!important;color:#7f7a6f!important}
+html body #v-overview .v04ov-s{font-size:10px!important;color:#736e63!important}
+html body #v-overview .v04ov-imeta{font-size:9.5px!important;color:#6d685e!important}
+html body #v-overview .v04ov-gaps{font-size:10.5px!important;color:#807b6f!important}
+html body #v-overview .wrap{padding:22px 44px 34px!important}
+html body #v-overview .wrap .grid{display:block!important}
+html body #v-overview .wrap .grid > .panel.identity,html body #v-overview .wrap .grid > .panel.conservation{display:none!important}
+html body #v-overview .wrap .panel.memory{
+  border:0!important;background:transparent!important;padding:0!important;margin:0 0 18px!important;
+}
+html body #v-overview .wrap .panel.memory .sec-head{margin-bottom:8px!important;flex-wrap:wrap;gap:8px!important}
+html body #v-overview .wrap .panel.memory .sec-head h2{font-size:30px!important}
+html body #v-overview .wrap .panel.memory .sec-head .sub{font-size:12.5px!important}
+html body #v-overview .wrap .panel.memory .tabs{border-bottom:1px solid rgba(255,255,255,.07)!important;padding-bottom:6px!important;margin-bottom:10px!important}
+html body #v-overview .wrap .panel.memory .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+html body #v-overview .wrap .panel.memory .mcard{padding:14px 16px 12px 64px!important}
+html body #v-overview .wrap .panel.memory .mcard h3{font-size:17px!important}
+html body #v-overview .wrap .panel.memory .mcard p{font-size:12px!important;-webkit-line-clamp:2!important}
+html body #v-overview .wrap .v04mem-viewbar{display:none!important}
+html body #v-overview .wrap .subnav,html body #v-overview .wrap .v04fin-footer{display:none!important}
+
+/* 两条入口摘要：不堆面板，只给真数 + 入口 */
+.st-preview-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:2px 0 0}
+.st-prev-card{
+  display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;
+  border:1px solid rgba(255,255,255,.075);border-radius:14px;background:rgba(255,255,255,.018);
+  padding:16px 18px;cursor:pointer;color:#f0eadc;font-family:inherit;transition:border-color .2s;
+}
+.st-prev-card:hover{border-color:rgba(232,201,143,.36)}
+.st-prev-card .k{font:10px/1.4 var(--c-mono);letter-spacing:.16em;color:#9b8b6d}
+.st-prev-card .v{font-family:var(--c-serif);font-size:23px;color:#f4eddf;letter-spacing:.02em;line-height:1.3}
+.st-prev-card .v em{font-style:normal;color:#9a8a6c;font-size:15px;margin:0 3px}
+.st-prev-card .s{font-size:11.5px;color:#8f8a7e;line-height:1.65}
+.st-prev-card .go{font-size:11px;color:#d9c39a;margin-top:4px}
+
+/* ============================================================
+   识海：5 个数字 + 工具条 + 3×3 卡 + 分页
+   ============================================================ */
+html body #pageMemory .page-hero{min-height:0!important;margin-bottom:14px!important}
+html body #pageMemory .mem-summary{
+  display:flex!important;gap:0!important;border-top:1px solid rgba(255,255,255,.07)!important;border-bottom:1px solid rgba(255,255,255,.07)!important;
+  padding:10px 0!important;margin-bottom:14px!important;
+}
+html body #pageMemory .mem-sum{background:transparent!important;border:0!important;border-right:1px solid rgba(255,255,255,.06)!important;border-radius:0!important;padding:4px 22px!important;box-shadow:none!important}
+html body #pageMemory .mem-sum:first-child{padding-left:0!important}
+html body #pageMemory .mem-sum:last-child{border-right:0!important}
+html body #pageMemory .mem-sum small{font-size:10.5px!important;color:#857f73!important;margin-bottom:4px!important}
+html body #pageMemory .mem-sum b{font-size:30px!important;color:#f4eddf!important}
+html body #pageMemory .mem-controls{margin-bottom:10px!important}
+html body #pageMemory .mem-tabs{margin-bottom:6px!important}
+html body #pageMemory .v04mem-viewbar{margin:0 0 12px!important}
+html body #pageMemory #memGrid.mem-grid{gap:12px!important}
+html body #pageMemory #memGrid .mcard{padding:14px 16px 12px 66px!important;background:rgba(255,255,255,.018)!important}
+html body #pageMemory #memGrid .mcard h3{font-size:17.5px!important;margin-bottom:5px!important}
+html body #pageMemory #memGrid .mcard p{font-size:12.5px!important;line-height:1.72!important;-webkit-line-clamp:3!important}
+html body #pageMemory .page-foot{margin-top:8px!important;padding-top:10px!important;border-top:1px solid rgba(255,255,255,.06)!important}
+.st-pager{
+  margin-top:14px!important;padding:8px 12px!important;border:1px solid rgba(255,255,255,.075)!important;
+  border-radius:12px!important;background:transparent!important;backdrop-filter:none!important;
+}
+.st-pg-info{color:#8a857a!important}
+.st-pg-info b{color:#e9ddc6!important;font-family:var(--c-mono)!important;font-size:12px!important}
+.st-pg-btn{border-color:rgba(255,255,255,.12)!important;background:transparent!important;color:#bdb7a8!important}
+.st-pg-btn:hover:not(:disabled){border-color:rgba(232,201,143,.45)!important;color:#f6e8cc!important}
+.st-pg-dot{border-color:rgba(255,255,255,.1)!important;color:#8f8a7e!important;border-radius:6px!important}
+.st-pg-dot.on{background:rgba(232,201,143,.9)!important;color:#1a140a!important}
+
+/* ============================================================
+   识胎：原顺序保留，去掉金边和多余装饰，压短
+   ============================================================ */
+html body #pageIdentity .page-hero{min-height:0!important;margin-bottom:6px!important}
+html body #pageIdentity .page-hero{padding-bottom:0!important}
+html body #pageIdentity .page-hero .id-hero-visual{width:156px!important;height:156px!important}
+html body #pageIdentity .seal-medallion{width:124px!important;height:124px!important;box-shadow:none!important}
+html body #pageIdentity .seal-medallion span{font-size:44px!important}
+html body #pageIdentity .id-orbit{opacity:.35!important}
+html body #pageIdentity .v04id-life{
+  padding:9px 16px 8px!important;margin-bottom:8px!important;border-radius:14px!important;
+  background:rgba(255,255,255,.022)!important;
+}
+html body #pageIdentity .v04id-life-head{margin-bottom:4px!important}
+html body #pageIdentity .v04id-life-title b{font-family:var(--c-serif)!important;font-size:21px!important;color:#f3ecdd!important}
+html body #pageIdentity .v04id-track{height:28px!important;margin:0 0 1px!important}
+html body #pageIdentity .v04id-cells{margin-top:2px!important}
+html body #pageIdentity .v04id-cell b{font-size:19px!important;color:#f1ebdd!important}
+html body #pageIdentity .v04id-cell small{color:#7f7a6e!important}
+html body #pageIdentity .v04id-life-foot{margin-top:2px!important;padding-top:6px!important;border-top:1px solid rgba(255,255,255,.06)!important}
+html body #pageIdentity #v04sleep{margin-bottom:10px!important}
+html body #pageIdentity #v04sleep .v04sl-card{padding:11px 14px!important;border-radius:14px!important;max-height:176px!important;overflow-y:auto!important}
+html body #pageIdentity #v04sleep .v04sl-eyebrow{color:#7d776b!important;font-size:8.5px!important}
+html body #pageIdentity #v04sleep .v04sl-title{font-size:21px!important;color:#f1ebdd!important;font-weight:500!important;margin:2px 0 4px!important}
+html body #pageIdentity #v04sleep .v04sl-sub{font-size:11px!important;color:#8a857a!important;line-height:1.65!important;margin-bottom:4px!important}
+html body #pageIdentity #v04sleep .v04sl-policy{display:none!important}
+html body #pageIdentity #v04sleep .v04sl-empty{padding:8px 10px!important;font-size:10.5px!important;border-radius:10px!important;color:#8a857a!important}
+html body #pageIdentity #v04sleep .v04sl-empty b{color:#d6cdbb!important;font-size:12px!important}
+html body #pageIdentity .atelier{padding:12px 14px!important;border-radius:14px!important;margin-bottom:8px!important}
+html body #pageIdentity .atelier-status{padding-bottom:8px!important;margin-bottom:8px!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
+html body #pageIdentity .astat b.big,html body #pageIdentity .astat b.num{font-size:24px!important;color:#f2ecdf!important}
+html body #pageIdentity .astat small{color:#7f7a6e!important}
+html body #pageIdentity .astat .s,html body #pageIdentity .astat .hintline{font-size:9.5px!important;color:#777267!important}
+html body #pageIdentity .conv-head h3,html body #pageIdentity .rail-sec h3{font-size:19px!important;color:#f0eadc!important;font-weight:500!important}
+html body #pageIdentity .conv-head .sub,html body #pageIdentity .rail-sec .sub{color:#7e796e!important;font-size:10.5px!important}
+html body #pageIdentity .conv-list{max-height:226px!important;overflow-y:auto!important;padding-right:8px!important}
+html body #pageIdentity .conv-row{border-bottom:1px solid rgba(255,255,255,.05)!important;padding:7px 2px!important}
+html body #pageIdentity .conv-row .cbody{font-size:12.5px!important;line-height:1.7!important;color:#b6b0a2!important}
+html body #pageIdentity .self-quote{font-size:12.5px!important;line-height:1.75!important;color:#c8c1b2!important;border-left:1px solid rgba(232,201,143,.4)!important;padding-left:10px!important}
+html body #pageIdentity .self-ver{font-size:11px!important;color:#9a9488!important;border-top:1px solid rgba(255,255,255,.05)!important}
+html body #pageIdentity .self-list{max-height:68px!important;overflow-y:auto!important}
+html body #pageIdentity .nar-list{max-height:68px!important;overflow-y:auto!important}
+html body #pageIdentity .nar-item p{font-size:11px!important;color:#a29c8e!important}
+html body #pageIdentity .auto-mini div b{color:#f0eadc!important}
+html body #pageIdentity #wantsBox{padding:10px 14px!important;border-radius:14px!important;max-height:112px!important;overflow-y:auto!important;margin-bottom:8px!important}
+html body #pageIdentity #wantsBox .conv-head h3{font-size:18px!important}
+html body #pageIdentity #propBox{border-radius:14px!important;max-height:122px!important;overflow-y:auto!important;margin-bottom:8px!important}
+html body #pageIdentity #propBox .v04id-docket{padding:12px 16px!important;border-radius:14px!important}
+html body #pageIdentity #propBox .v04id-docket h3,html body #pageIdentity #propBox h3{font-size:18px!important}
+html body #pageIdentity .v04-traywrap{margin-bottom:0!important}
+
+/* ============================================================
+   三守恒：三张卡 + 判据/账本，不再满屏金边
+   ============================================================ */
+html body #pageConservation .page-hero{margin-bottom:10px!important}
+html body #pageConservation .cons-hero .triad{width:196px!important;height:196px!important;opacity:.92}
+html body #pageConservation .cons-grid{gap:12px!important;margin-bottom:12px!important}
+html body #pageConservation .cons-card{padding:16px 18px!important;border-radius:14px!important}
+html body #pageConservation .cc-top h3{font-size:22px!important;color:#f2ecdf!important;font-weight:500!important}
+html body #pageConservation .cc-top .law{font-size:10px!important;color:#7f7a6e!important}
+html body #pageConservation .cc-badge{border-color:rgba(255,255,255,.1)!important;color:#9d978a!important;background:transparent!important}
+html body #pageConservation .gauge{width:72px!important;height:72px!important}
+html body #pageConservation .gauge .gv b{font-size:17px!important}
+html body #pageConservation .gmeta b{font-size:16px!important;color:#e9e2d3!important}
+html body #pageConservation .cc-rows .cr{padding:6px 0!important;font-size:11px!important;border-bottom:1px solid rgba(255,255,255,.05)!important}
+html body #pageConservation .cc-rows .cr span{color:#807b6f!important}
+html body #pageConservation .cc-rows .cr b{color:#c8c1b2!important}
+html body #pageConservation .cc-note{font-size:10.5px!important;color:#7f7a6e!important;margin-top:8px!important}
+html body #pageConservation .cons-bottom{gap:12px!important;align-items:start!important}
+html body #pageConservation .judgebox,html body #pageConservation .auditbox{padding:16px 18px!important;border-radius:14px!important;max-height:330px!important;overflow-y:auto!important}
+html body #pageConservation .judgebox h3,html body #pageConservation .auditbox h3{font-size:21px!important;color:#f2ecdf!important;font-weight:500!important}
+html body #pageConservation .jl{padding:7px 0!important;border-bottom:1px solid rgba(255,255,255,.05)!important}
+html body #pageConservation .jl .t b{color:#ded7c8!important;font-size:12px!important}
+html body #pageConservation .jl .t span{color:#918b7e!important;font-size:10.5px!important;line-height:1.65!important}
+html body #pageConservation .audit-rail .ar b{font-size:12px!important;color:#ded7c8!important}
+html body #pageConservation .audit-rail .ar span{font-size:10.5px!important;color:#918b7e!important;line-height:1.65!important}
+
+/* ============================================================
+   这一轮：链路 + 用了哪几条 / 写回了什么；去掉花活
+   ============================================================ */
+html body #pageTurn .page-hero{margin-bottom:10px!important}
+html body #pageTurn .tr-query-card{padding:13px 16px!important;border-radius:14px!important;margin-bottom:10px!important}
+html body #pageTurn .qline .q{font-size:20px!important;color:#f2ecdf!important}
+html body #pageTurn .trace{gap:8px!important;margin-bottom:10px!important}
+html body #pageTurn .tstep{padding:10px 12px!important;border-radius:12px!important;min-height:114px!important}
+html body #pageTurn .tstep b{font-size:15px!important;color:#f1ebdd!important;font-weight:500!important}
+html body #pageTurn .tstep span.d{font-size:10.5px!important;line-height:1.6!important;color:#918b7e!important}
+html body #pageTurn .tstep .st{border-color:rgba(255,255,255,.1)!important;color:#9d978a!important;background:transparent!important;font-size:9.5px!important}
+html body #pageTurn .tr-panel{padding:14px 16px!important;border-radius:14px!important}
+html body #pageTurn .tr-panel h3{font-size:20px!important;color:#f2ecdf!important;font-weight:500!important}
+html body #pageTurn .trow{border-color:rgba(255,255,255,.06)!important;background:transparent!important;padding:9px 10px!important;margin-bottom:6px!important;border-radius:9px!important}
+html body #pageTurn .trow:hover{border-color:rgba(232,201,143,.3)!important}
+html body #pageTurn .trow .ttl{font-size:12px!important;color:#d8d1c2!important;line-height:1.6!important}
+html body #pageTurn .tr-panel .receiptbox span{border-color:rgba(255,255,255,.08)!important;background:transparent!important;color:#8f8a7e!important}
+html body #pageTurn .tr-panel .receiptbox b{color:#f0eadc!important}
+html body #pageTurn .tr-panel .dlist .li{border-bottom:1px solid rgba(255,255,255,.05)!important}
+html body #pageTurn .tr-panel .gapbox{border-color:rgba(255,255,255,.08)!important;color:#8a857a!important}
+html body #pageTurn .page-foot{margin-top:8px!important}
+
+/* 窄屏 */
+@media (max-width:1180px){
+  html body .topbar{padding-left:20px!important;padding-right:20px!important}
+  html body .page-wrap,html body #pageMemory,html body #pageIdentity,html body #pageConservation,html body #pageTurn{padding:76px 20px 36px!important}
+  html body #v-overview .hero.v04ov-hero{height:auto!important;min-height:600px!important}
+  html body #v-overview .hero-copy{padding:88px 20px 32px!important;width:100%!important}
+  html body #v-overview .hero-copy h1{font-size:72px!important}
+  html body #v-overview .v04ov-stats{flex-wrap:wrap}
+  html body #pageMemory .mem-summary{flex-wrap:wrap}
+  html body #pageMemory .mem-sum{border-right:0!important;padding:6px 14px!important}
+  html body #pageMemory #memGrid.mem-grid{grid-template-columns:1fr!important}
+  html body #pageConservation .cons-grid,html body #pageConservation .cons-bottom,html body #pageTurn .tr-grid{grid-template-columns:1fr!important}
+  html body #pageTurn .trace{grid-template-columns:repeat(2,1fr)!important}
+  .st-preview-row{grid-template-columns:1fr}
+}
+
+/* 主页顶部：不留任何矩形遮罩/压暗层，全部透明；球直接铺到顶 */
+html body[data-cine-view="overview"] .topbar{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html body[data-cine-view="overview"] .topbar::before,
+html body[data-cine-view="overview"] .topbar::after{display:none!important}
+html body[data-cine-view="overview"] #v04TopBand{display:none!important}
+html body #v-overview .hero.v04ov-hero{
+  background:transparent!important;
+  border:0!important;
+  overflow:visible!important;
+}
+html body #v-overview .hero::before,
+html body #v-overview .hero::after{display:none!important;background:none!important}
+html body #v-overview #cineStage{z-index:2!important}
+html body #v-overview .hero-copy{z-index:3!important}
+html body #v-overview .hero-copy{text-shadow:0 1px 14px rgba(0,0,0,.85),0 0 34px rgba(0,0,0,.5)}
+html body #v-overview .cine-hud,html body #v-overview .cine-scroll{z-index:4!important}
+
+/* 只把“识海”标题这边压暗（横向渐变，左深右透），不铺横条、不盖球 */
+html body #v-overview #cineStage{z-index:1!important}
+html body #v-overview .hero::before{
+  display:block!important;
+  background:linear-gradient(90deg,rgba(4,6,10,.95) 0%,rgba(4,6,10,.88) 24%,rgba(4,6,10,.56) 42%,rgba(4,6,10,.14) 56%,transparent 68%)!important;
+  z-index:2!important;
+  opacity:1!important;
+}
+html body #v-overview .hero::after{display:none!important;background:none!important}

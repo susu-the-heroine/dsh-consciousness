@@ -1,5 +1,5 @@
 ---
-name: shihai-memory
+name: dsh-consciousness
 description: Long-term memory for the user across sessions. Use when the user says "remember this", "do you remember", asks about something discussed in a past conversation, or when the user's preferences, history, or personal context would change your answer. Stores memories locally on the user's machine; nothing leaves it.
 ---
 

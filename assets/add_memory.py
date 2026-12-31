@@ -699,7 +699,7 @@ def guess_confidence(text):
 
 
 SETTING_KINDS = ("taboo", "setting", "promise", "profile")
-SELF_WORDS = ("我", "她", "大肥鱼", "识海", "意识海")
+SELF_WORDS = ("我", "她", "识海", "识海", "意识海")
 MILESTONE_WORDS = ("第一次亮", "搬进", "上线", "诞生", "醒来", "活过来")
 TIME_WORDS = ("那天", "那晚", "那天晚上", "第一次", "上个月", "昨天", "今天",
               "凌晨", "几点", "那年", "那次", "下午", "晚上")
