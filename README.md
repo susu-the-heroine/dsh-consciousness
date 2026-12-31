@@ -14,13 +14,13 @@
 
 识海不是把聊天记录塞进向量库。它把「写一条记忆」到「把这条记忆用进回答」中间该有的东西全做成了产品：**带日期、原话、证据、关系、旧值、承诺的条目；4 个自训本地模型；融合检索 + 双时态时间层 + 图/多跳；五态答法；识胎身份层；身份/记忆/情绪三守恒运行账；停提/停记/真删/审计；五页可视面板；31 个工具（DSH 默认暴露 6 个高频，其余高级可按需全开）；MCP + OpenAI 兼容接口。** 装进 DSH 后挂在注入钩子上自动工作；不装 DSH 也能接别的客户端。
 
-![识海 · 总览](https://raw.githubusercontent.com/susu-the-heroine/dsh-consciousness/main/docs/readme-overview.png)
+![识海 · 总览](docs/readme-overview.png)
 
 | 识海 · 记忆 | 识海 · 识胎 |
 |---|---|
-| ![识海 · 记忆](https://raw.githubusercontent.com/susu-the-heroine/dsh-consciousness/main/docs/readme-memory.png) | ![识海 · 识胎](https://raw.githubusercontent.com/susu-the-heroine/dsh-consciousness/main/docs/readme-identity.png) |
+| ![识海 · 记忆](docs/readme-memory.png) | ![识海 · 识胎](docs/readme-identity.png) |
 | **三守恒** | **这一轮** |
-| ![三守恒](https://raw.githubusercontent.com/susu-the-heroine/dsh-consciousness/main/docs/readme-conservation.png) | ![这一轮](https://raw.githubusercontent.com/susu-the-heroine/dsh-consciousness/main/docs/readme-turn.png) |
+| ![三守恒](docs/readme-conservation.png) | ![这一轮](docs/readme-turn.png) |
 
 ## 先把硬数据摆这儿
 
@@ -123,7 +123,7 @@
 
 ## 星图与神经元：一条记忆，一个神经元
 
-![星图：一条记忆，一个神经元](https://raw.githubusercontent.com/susu-the-heroine/dsh-consciousness/main/docs/readme-star.png)
+![星图：一条记忆，一个神经元](docs/readme-star.png)
 
 `/consciousness/star` 是识海的另一张脸：**一条记忆，一个神经元**。全部记忆聚成一颗球，球心是你自己起的名字（装了识胎，名字随时跟它走）；顶部「第 N 天」是这个海活了多久，球随天数长大。它不是一张静态关系图，是一张会呼吸、会发光、会遗忘的神经网络。使用指南里那句话：**星图是「咱们的事」，内观是「他自己」**。
 
