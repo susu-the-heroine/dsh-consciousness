@@ -16,7 +16,7 @@ Shihai is not a chat log dropped into a vector store. It turns the whole path fr
 
 Chinese README (fuller): [README.md](README.md).
 
-![Shihai · overview](docs/readme-overview.png)
+![Shihai · overview](docs/readme-overview.jpg)
 
 | Memory | Identity |
 |---|---|
