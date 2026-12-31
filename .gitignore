@@ -13,3 +13,5 @@ _local-backups/
 *.bak-*
 *.tgz
 package.json.bak-*
+
+tests/real-users.jsonl
