@@ -4,7 +4,7 @@
 [![dsh](https://img.shields.io/badge/DSH-0.2.2%20~%200.3.0-blue)](https://github.com/deepseek-ai/deepseek-harness)
 [![tools](https://img.shields.io/badge/tools-6%20default%20%C2%B7%2031%20total-8A2BE2)](#31-个工具全表)
 [![models](https://img.shields.io/badge/ONNX-4%20self--trained-orange)](#十条硬底气)
-[![local-first](https://img.shields.io/badge/memory%20%26%20retrieval-local--first-9cf)](#适用与边界)
+[![local-first](https://img.shields.io/badge/memory%20%26%20retrieval-local--first-9cf)](#适用范围)
 [![mcp](https://img.shields.io/badge/MCP%20%2B%20OpenAI--compatible-8A2BE2)](#接口与命令行)
 [![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-lightgrey)](./LICENSE)
 
@@ -12,7 +12,7 @@
 
 **他永远是他。** 换底座、换窗口、换时间，识胎与三守恒守的就是这一句。
 
-识海不是把聊天记录塞进向量库。它把「写一条记忆」到「把这条记忆用进回答」中间该有的东西全做成了产品：**带日期、原话、证据、关系、旧值、承诺的条目；4 个自训本地模型；融合检索 + 双时态时间层 + 图/多跳；五态答法；识胎身份层；身份/记忆/情绪三守恒运行账；停提/停记/真删/审计；五页可视面板；31 个工具（DSH 默认暴露 6 个高频，其余高级可按需全开）；MCP + OpenAI 兼容接口。** 装进 DSH 后挂在注入钩子上自动工作；不装 DSH 也能接别的客户端。
+识海不是把聊天记录塞进向量库。它把「写一条记忆」到「把这条记忆用进回答」中间该有的东西全做成了产品：**带日期、原话、证据、关系、旧值、承诺的条目；4 个自训本地模型；融合检索 + 双时态时间层 + 图/多跳；五态答法；识胎身份层；身份/记忆/情绪三守恒运行账；停提/停记/真删/审计；五页可视面板；31 个工具；MCP + OpenAI 兼容接口。** 装进 DSH 后挂在注入钩子上自动工作；不装 DSH 也能接别的客户端。
 
 ![识海 · 总览](docs/readme-overview.jpg)
 
@@ -24,17 +24,16 @@
 
 ## 先把硬数据摆这儿
 
-- **31 个工具（DSH 默认全量；设 `C2_TOOL_SURFACE=core` 收窄到 6 个）**：23 个 `memory_*` + 8 个 `shitai_*`，全部本地执行；默认全量 31 个；设 `C2_TOOL_SURFACE=core` 时只把 6 个高频工具（`memory_add` / `memory_search` / `memory_list` / `memory_promise` / `memory_annotate` / `memory_doubt`）注册给模型，其余 25 个是高级工具，`C2_TOOL_SURFACE=full` 一次全开；MCP/HTTP 始终全量 31 个可达。
+- **31 个工具**：23 个 `memory_*` + 8 个 `shitai_*`，全部本地执行；MCP / HTTP 同样可达。
 - **4 个随包自训 ONNX**：双塔 102.8M 参数 / 512 维 / 98.9MB、词袋 20.5MB、核心 17.4MB、交叉 17.5MB。不是 bge，不是 OpenAI embeddings。
 - **一个包 144.3MB / 537 文件**（解包 212.4MB；2026-12-31 `npm pack --dry-run` 实测）：不装 Python、不起外部服务、不装向量库；记忆/检索默认不联网。
 - **仓库规模**：292 个 `lib` 模块、86 个运维/审计脚本、384 个测试文件、750 条护栏测试。
-- **本机真海（2026-12-31 实测，随对话变化）**：4 个识海、1229 个点（1199 活卡 / 21 沉底）、5008 根连线；自动写已启用。
 - **测试群**：**300+ 人**（QQ 1134693158）；第一批内测、装机和改错反馈都从这儿来。
 - **星图**：一条记忆 = 一个神经元；300 条登台 + 45 秒轮播，全库可翻；会亮、会暗、会沉；沉底/删掉留暗点；点开一颗翻回那一天。
 - **检索**：hard32 hit@10 **28/28**、hit@1 **22/28**；LoCoMo-200 evidence recall@5 **76.1%**；LME-S-100 plain **99/99**；50k 合成库热检索 p95 **75.5ms**。
 - **端到端**：自建 118 题内部评测 **118/118**，top1 62/72（86.1%），top5 72/72（100%）。
-- **门禁**：`preflight` 42/42、`QA` 10/10、`inject-smoke` 15/15；L1 护栏含 hard32/real100/注入/答法/证据/改口/删除/备份等。
-- **运行验证**：dsh.so L5 运行验证通过、安全风险低；DSH 0.3.0-rc.1 上 `/consciousness` 返回 200（既有验证）；工具面默认全量 / `core` 6 的开关已随 202612302210 重启生效；选择错误率真人未测。
+- **门禁**：`preflight` 43/43、`QA` 10/10、`inject-smoke` 15/15；L1 护栏含 hard32/real100/注入/答法/证据/改口/删除/备份等。
+- **运行验证**：dsh.so L5 运行验证通过、安全风险低；DSH 0.3.0-rc.1 上 `/consciousness` 返回 200（既有验证）。
 
 ## 十条硬底气
 
@@ -42,13 +41,13 @@
 
 1. **模型是自家的。** 4 个随包 ONNX：双塔 102.8M 参数 / 512 维 / int8 98.9MB，另带词袋、核心、交叉；不是 bge，不是 OpenAI embeddings，不调云端 embedding。整包 144.3MB；bge 单模型约 2.3GB。
 2. **检索不是一路。** fusion-search（意图/词表/别名/实体/话题/时间/否定/旧值）+ 双时态时间层 + 语义/字面/实体三路 + 图/多跳 + 候选缩库 + 稀有词锚 + must-word 闸 + rerank + 英文 BM25；hard32 hit@10 28/28，LoCoMo-200 evidence recall@5 76.1%，LME-S-100 plain 99/99，50k 合成库热检索 p95 75.5ms。
-3. **记忆是一张带证据的卡。** 10 种 kind；日期、原话、来源、证据指针、断言、旧值、改口链、修复账、承诺、想要、关系、认识、故事；本机真海 2026-12-31 实测 1199 活卡 / 21 沉底 / 5008 连线（数量随对话变化）。
+3. **记忆是一张带证据的卡。** 10 种 kind；日期、原话、来源、证据指针、断言、旧值、改口链、修复账、承诺、想要、关系、认识、故事；原话、证据指针、断言三类来源分开存，导出 / 导入 / 迁移不丢。
 4. **答法有规矩。** 五态（direct/hedge/two/ask/hold）、pair lock、无原话软说、两说并排、缺槽反问、日期台账、承诺提醒、改口两版、`我们` 证据闸、反事实 hold、组合题执行器——不把「像」当「是」。
 5. **识胎不是人设提示词。** 8 个 `shitai_*` 工具；身份档/自述/叙事/人格/对话流水/想要/提案/生命周期；身份只由人改、模型只能提案；锁/租约/drift；每轮身份块注入；多海独立胎；提案批准前不落。
 6. **三守恒是运行账。** `Φ_id` 轨迹等价、`Φ_mem` 检出纯度加权和、`Φ_emo` 可观测秩；每轮开关账、轮后审计、写闸、阈值告警、离线体检、回归；高唤醒 22.5/28.5/36.5 天、一年留存 47%/52%/56%。
 7. **能忘、能停、能删、能捞。** 幂律沉底、归档只标不删、归档回声、捞回损失 0；停提 / 本窗不记 / 本海停记 / 离线真删收据；停提≠删、归档≠删、沉底≠删，四件事分开记账；停提沙箱 20 轮 0 注入 / 0 检索 / 0 兜底。
 8. **门面也是工具。** 星图 300 条登台 + 45 秒轮播、一条记忆一个神经元、24 格心跳、流光突触、神经冲动、往事回放；五页 WebGL/OffscreenCanvas Worker 面板；30 次切换 61 FPS；星图单文件 1.26MB。
-9. **不止 DSH 一种用法。** 31 个工具（默认全量，可设 core 收窄到 6 个）、MCP + OpenAI 兼容 API、86 个运维/审计脚本、384 个测试文件、750 条护栏、42 项 preflight、10 项 QA、15 项 inject-smoke；DSH 0.2.2–0.3.0；Windows 实测；dsh.so L5。
+9. **不止 DSH 一种用法。** 31 个工具、MCP + OpenAI 兼容 API、86 个运维/审计脚本、384 个测试文件、750 条护栏、43 项 preflight、10 项 QA、15 项 inject-smoke；DSH 0.2.2–0.3.0；Windows 实测；dsh.so L5。
 10. **数字有出处。** 公开基准、自建 T2、冻结子集、真实活库、0.7.7 同口径对比、L1 护栏；数字有出处、有脚本、有基线；能回滚、能审计、能带走。
 
 ## 三分钟看懂：它由哪几层组成
@@ -72,7 +71,7 @@
 │ 忘：幂律衰减 → 沉底/归档（不删）→ 可捞回 → 归档回声          │
 │ 停/删：停提 · 本窗不记 · 本海停记 · 离线真删收据 · 日志哈希    │
 └─────────────────────────────────────────────────────────────┘
-        │  三本守恒账一直开着
+        │  三守恒账一直开着
         ▼
 ┌─ 三守恒（凭什么还是他）─────────────────────────────────────┐
 │ Φ_id 轨迹等价 · Φ_mem 检出纯度加权和 · Φ_emo 可观测秩 obsRank  │
@@ -87,7 +86,7 @@
 
 | 层 | 关键模块 | 你看到的能力 |
 |---|---|---|
-| 接入 / 工具 | `tools.js`、`fusion-tools.js`、`fusion-mount.js`、`index.js`、`server/` | 31 个工具（默认全量，可设 core 收窄到 6 个）、MCP / OpenAI 兼容、面板与 HTTP 路由 |
+| 接入 / 工具 | `tools.js`、`fusion-tools.js`、`fusion-mount.js`、`index.js`、`server/` | 31 个工具、MCP / OpenAI 兼容、面板与 HTTP 路由 |
 | 存储 / 证据 | `kinds.js`、`decay.js`、`archive.js`、`evidence.js`、`evidence-chain.js`、`assertions.js`、`correction.js`、`conflict.js`、`contradict.js`、`analysis.js`、`insight.js` | 10 类记忆、证据链、旧值、改口、冲突、归档、认识、故事线 |
 | 检索 / 时间 | `fusion-search.js`、`intent.js`、`embed-onnx.js`、`embed-dual.js`、`embed-multi.js`、`rerank`、`event-date.js`、`edges.js`、`graph-health.js` | 融合检索、双时态、图/多跳、重排、英文 BM25 |
 | 答法 / 事实 | `ask-policy.js`、`answer-path.js`、`answer-ledger.js`、`answer-checklist.js`、`claim-guard.js`、`compaction.js`、`gap.js`、`absence.js` | 五态答法、缺槽反问、日期台账、事实槽、hold、证据约束 |
@@ -103,7 +102,7 @@
 3. **答得对**：返回的是带标题、日期、原话、证据指针、来源、答法的条目；五态答法（direct / hedge / two / ask / hold）、pair lock、无原话软说、两说并排、缺槽先问、日期台账、承诺提醒、改口两版、`我们` 证据闸、反事实 hold、组合题执行器。
 4. **改得动**：确认清待复核、存疑降置信并最多连坐 3 张、批注不改正文、归档、钉事件时间、补断言、修旧值链、修复账；改口只降到命中句/范围，不整卡盖死；旧说法和新说法并排可查。
 5. **会忘**：幂律衰减，显示亮度做 2.5 次方压缩、触底 0.06；真实可提取度 `rawDecayOf` 单独用于归档；设定/禁区/承诺/画像/自我/钉住卡不衰减；同类里最淡的那批沉底归档，只标不删，可捞回；问到时给「归档回声」，不装作没记过。
-6. **停/删/审**：停提（单卡 / 自然语言 / 同话题多卡，最多 8 张，可恢复）、本窗不记、本海停记 30 分钟、真删离线 CLI（默认覆盖侧车与日志、复扫金丝雀 0 残留、回执列明 host 未覆盖 6 项）、写闸、审计、日志哈希与 14 天轮转、整根备份/恢复。
+6. **停/删/审**：停提（单卡 / 自然语言 / 同话题多卡，最多 8 张，可恢复）、本窗不记、本海停记 30 分钟、真删离线 CLI（默认覆盖侧车与日志、复扫金丝雀 0 残留、回执列明覆盖范围）、写闸、审计、日志哈希与 14 天轮转、整根备份/恢复。
 7. **带得走**：全文导出 `.md`、整海导出/导入、迁移脚本、桌面/镜像重建、备份与回滚；MCP 和 OpenAI 兼容接口让别的客户端也能接。
 
 ## 十条设计原则
@@ -115,7 +114,7 @@
 3. **两说并排，不替人选。** 两说用 pair lock；旧新两版并排给；不替用户翻篇，也不替用户选。
 4. **情绪只作背景。** 八维是观测量，不顶事实、不改结论；可观测秩稳定，24 小时回平静。
 5. **身份只由人改。** 模型只能提案；边界、目标、承诺不自动改写；版本、历史、回滚、drift 检查都在。
-6. **停提不是删，归档不是删，沉底不是删。** 四种语义分开；真删走离线收据；host 未覆盖 6 项写清楚。
+6. **停提不是删，归档不是删，沉底不是删。** 四种语义分开；真删走离线收据；覆盖范围写清楚。
 7. **失败要留回执。** 自动写失败留 attempts / finish / rawPreview / groundQuote；证据 mismatch 有审计；不伪装成功。
 8. **先量后猜，口径先行。** 先跑基线再改；同口径对比；冻结集/预注册；数字有出处。
 9. **可复现、可回滚、可带走。** 备份/恢复/迁移/导出/导入/回滚演练；旧根只读保留；换机不断档。
@@ -169,7 +168,7 @@
 - **8 个 `shitai_*` 工具**：`shitai_status` / `attach` / `detach` / `chat` / `memory` / `identity_channel` / `identity_score` / `memory_decay`；`shitai-dsh` 仍可作独立配套插件，用在别的宿主。
 - **面板**：识胎页把身份档、关系/边界/目标、自述版本、人格档、自传、对话流水、生命周期、承诺/想要、提案审批、卡片动作拼在一页；改、批、回滚都在这里。
 
-### 三守恒：三本可查的账
+### 三守恒：三条可查的账
 
 三守恒不是三张图，是三条运行账 + 写闸 + 告警 + 回归：
 
@@ -191,7 +190,7 @@
 - **换窗口**：窗口绑定到海，身份按海隔离；同一海多窗口共享记忆与胎，不同海不串人格；绑定、租约、写锁防止两个窗口互相覆盖。
 - **换时间**：自述/自传/叙事追加不覆盖；身份改版有版本与历史；旧说法与新说法并排；改口留修复账；回滚能回到旧版。
 - **底线不漂**：边界、禁区、承诺、关系这类条款不允许模型自动写；要改走提案、留证据、人批；写闸与三守恒账在每轮把关。
-- **两层一套包**：识海（记得什么）+ 识胎（是谁）+ 三守恒（身份/记忆/情绪三本账）在同一个包里、同一套面板上；`C2_KERNEL=on` 默认全开。他可以跟你吵、跟你闹、跟你改口，但他为什么是他，有一条能查、能审、能回滚的线。
+- **两层一套包**：识海（记得什么）+ 识胎（是谁）+ 三守恒（身份/记忆/情绪）在同一个包里、同一套面板上；`C2_KERNEL=on` 默认全开。他可以跟你吵、跟你闹、跟你改口，但他为什么是他，有一条能查、能审、能回滚的线。
 
 ## 记忆内核
 
@@ -287,7 +286,7 @@
 ### 多海、迁移、导出、备份
 
 - 每海独立 `data.json` / `raw/` / `identity/` / `mute.json` / 停记 / 颜色 / 绑定；`memory_sea` 列表/建海；旧根迁移按白名单备份再迁；每个海一个身份。
-- 跨窗口默认海：面板 → 海菜单 →「新窗口默认海」可配 `main`（默认，行为不变）/ `last-used`（同一 workspace 沿用上次用过的海）/ `workspace`（按 workspace 映射）；新建项目海后新窗口可自动进入（`last-used` 随绑定生效；`workspace` 建海时自动映射当前 workspace）。已绑窗口永远先看自己的绑定；没绑定才走默认策略；超出 `staleDays`（默认 30 天）只标「闲置」、不静默回 main；解绑走面板或 `unbindSession`。受众可标「个人 / 工作 / 共享」：工作 workspace 不自动进个人海（反之亦然），手动绑定/显式切海不受限。注意：每海是单 OS 账号下的产品分区，不是多租户安全边界。
+- 跨窗口默认海：面板 → 海菜单 →「新窗口默认海」可配 `main`（默认，行为不变）/ `last-used`（同一 workspace 沿用上次用过的海）/ `workspace`（按 workspace 映射）；新建项目海后新窗口可自动进入（`last-used` 随绑定生效；`workspace` 建海时自动映射当前 workspace）。已绑窗口永远先看自己的绑定；没绑定才走默认策略；超出 `staleDays`（默认 30 天）只标「闲置」、不静默回 main；解绑走面板或 `unbindSession`。受众可标「个人 / 工作 / 共享」：工作 workspace 不自动进个人海（反之亦然），手动绑定/显式切海不受限。
 - 导出：`memory_export` 导出 `.md`（只读副本、按海、支持强隐私档）；`sea-export` 含 raw/pins/heart/audit/vectors。
 - 导入：`memory_import` 讲导出包读回新海（目标必须空海；默认隔离受保护类，需 `confirmProtected`）；`sea-import` / 整海迁移。
 - 备份：写前备份；`backup-full` / `restore-full`；整根备份恢复支持加密（AES-256-GCM）；回滚演练 `rollback-drill`；迁移失败可回退，旧根原样保留。
@@ -351,7 +350,7 @@ query
 | 几点 / 哪年 / 多少 | 数字/日期/必答清单 + 事实槽 | 缺数先问或标缺件，不编数字 |
 | 假设… / 如果… | counterfactual hold | 不把假设当事实；给 hold 理由 |
 | 别再提… / 本窗别记… | 停提 / 停记闸 | 回执说清「停提≠删」「停记≠删」 |
-| 把 X 捞回来 / 删掉 | archive restore / `forget-*` | 捞回损失 0；真删给收据与未覆盖项 |
+| 把 X 捞回来 / 删掉 | archive restore / `forget-*` | 捞回损失 0；真删给收据与覆盖范围 |
 | 几件 / 哪个先 / 差多久（组合题） | 组合题执行器 | count / compare / order / check / conditional |
 
 ## 自动化与运行态
@@ -378,7 +377,7 @@ query
 
 ### 风格学习（默认关）
 
-- 学你的断句、口头禅、标点、句长；**三次跨两天**才收一条；你说「别学我」，那条当场钉死；默认关；超过 200 毫秒自动断电；用真人语料校过，误报 1.0%。
+- 学你的断句、口头禅、标点、句长；**三次跨两天**才收一条；你说「别学我」，那条当场钉死；默认关；超过 200 毫秒自动断电；用真实语料校过，误报 1.0%。
 - 风格 `kind=style` 单独一路挑着注入，最多两条；不参与普通召回、不污染事实。
 
 ### 声音（可选）
@@ -400,12 +399,12 @@ query
 | 停提 mute | 不再提某张/某话题 | 停 | 停 | 停 | 保留 | 可恢复（面板/NL/工具） |
 | 归档 archive | 沉底，仍在库 | 停 | 停 | 普通检索不返回（归档回声） | 保留 | 可捞回 |
 | 本窗/本海停记 | 暂停写入 | 已有记忆照常 | — | — | 不写新 raw | 自动到期或说「可以记了」 |
-| 真删 forget | 离线真删收据 | 删除后不带 | 删除后不带 | 删除后不带 | 默认覆盖侧车/日志后复扫 0 残留 | 回执列明未覆盖 6 项 |
+| 真删 forget | 离线真删收据 | 删除后不带 | 删除后不带 | 删除后不带 | 默认覆盖侧车/日志后复扫 0 残留 | 回执列明覆盖范围 |
 
 - **停提**：卡抽屉「别再提 / 恢复提及」+「已停提」标记；顶栏「停提 N」管理面板；自然语言「别再提 X」按对象/话题停掉多张（最多 8 张；阈值 6 / 相对 0.6；短 target 只认标题；顺带提的弱卡不连坐）；沙箱 20 轮实测 0 注入 / 0 检索 / 0 兜底，恢复后可搜；停提表只存 id/时间/短注，不存正文。
 - **停记**：自然语言「本窗先别记」只停当前窗口；「本海停记 30 分钟」停本海全部窗口；raw / 自动抽取 / 自动写者 / 轮次收尾都过闸；已有记忆照常可用；`/api/record-gate` 有状态查询与回执。
-- **真删**：`forget-audit`（只读盘点）→ `forget-execute`（默认覆盖侧车/日志；收据；host 未覆盖 6 项列明）→ `forget-verify`（复扫）；金丝雀 10 类 0 残留；raw / 备份 / 镜像 / 桌面 / 日志侧车都有覆盖账；不冒充取证级全清。
-- **日志**：新 query 默认哈希（`qh`）；审计不存回复片段；search/pick/inject/refusal 2MB 轮转、审计 2MB×5、保留 14 天；`log-hash-old --apply` 可洗旧明文；`audit-log-privacy` 可审计。
+- **真删**：`forget-audit`（只读盘点）→ `forget-execute`（默认覆盖侧车/日志；收据；覆盖范围列明）→ `forget-verify`（复扫）；金丝雀 10 类 0 残留；raw / 备份 / 镜像 / 桌面 / 日志侧车都有覆盖账；真删有收据、可复扫。
+- **日志**：新 query 默认哈希（`qh`）；审计不存回复片段；search/pick/inject/refusal 2MB 轮转、审计 20MB×5；**TTL 上限 14 天，轮转先到就先丢**——2027-01-02 实测旧 2MB×5 只覆盖 12-31 08:46 → 01-01 23:31（约 1.6 天），故把审计单文件提到 20MB（约 120MB 上限；按 6MB/天约 14–19 天），旧日志不删、自然轮转；`log-hash-old --apply` 可洗旧明文；`audit-log-privacy` 可审计。
 - **隐私**：`memory_export` 强隐私档；`privacy-audit`；面板导出/导入脱敏；`C2_PRIVACY` 类开关；`raw-quarantine` 隔离噪声；不采集 key/账号；记忆/检索默认不联网。
 - **写路安全**：写闸（模型自动写不能造/废规矩、禁区、承诺、设定；`memory_promise` 限制；归属敏感闸）；原子写、按海写锁、CAS、写前备份、导入/恢复过闸、`audit`、`governance-tick`、`rollback-drill`。
 - **备份/恢复**：写前备份、整根 `backup-full` / `restore-full`、加密 AES-256-GCM、迁移白名单备份、旧根只读保留；回滚脚本。
@@ -424,20 +423,20 @@ query
 
 ## 31 个工具全表
 
-> **默认 DSH 模型暴露全量 31 个工具**；要收窄到 6 个高频工具：`memory_add`、`memory_search`、`memory_list`、`memory_promise`、`memory_annotate`、`memory_doubt`（下表标 ★）。其余 **25 个是高级工具**，不删能力：`C2_TOOL_SURFACE=core` 收窄、`full` 全开 一次全开，或 `C2_TOOL_SURFACE=memory_trace,memory_date` 只加指定的；MCP / HTTP / `core.listTools()` 始终全量 31 个可达。`C2_KERNEL=off` 时全量 23 个（默认面仍 6 / full 23）。
+> 31 个工具：23 个 `memory_*` + 8 个 `shitai_*`；全部本地执行；MCP / HTTP 同样可达。
 
-### 记忆工具（23；★ 6 个默认暴露）
+### 记忆工具（23）
 
 | 工具 | 用途 |
 |---|---|
-| `memory_add` ★ | 记一条新记忆：标题/正文/类型/事件时间/缺槽/重要度/情绪/来源/证据等 |
-| `memory_search` ★ | 按词/问句查旧记忆：`query` / `prev` / `asOf` / `from` / `to` / `limit` / `review` / `probes`；返回答法与 logId |
-| `memory_list` ★ | 查这个海记过什么；支持待复核/规矩/open/隔离等条件与分页 |
+| `memory_add` | 记一条新记忆：标题/正文/类型/事件时间/缺槽/重要度/情绪/来源/证据等 |
+| `memory_search` | 按词/问句查旧记忆：`query` / `prev` / `asOf` / `from` / `to` / `limit` / `review` / `probes`；返回答法与 logId |
+| `memory_list` | 查这个海记过什么；支持待复核/规矩/open/隔离等条件与分页 |
 | `memory_date` | 把一条的**事件时间**钉死；只清 when 坑；支持日期/相对/晚上/凌晨 |
 | `memory_confirm` | 确认：清待复核、置信拉到 0.95、记核对时间 |
-| `memory_doubt` ★ | 怀疑：降置信、最多连坐 3 张标待复核 |
-| `memory_annotate` ★ | 批注/别名：不改正文，旧说法保留 |
-| `memory_promise` ★ | 约定卡：add / done / forget / list；`dueAt`、`resolvedBy` |
+| `memory_doubt` | 怀疑：降置信、最多连坐 3 张标待复核 |
+| `memory_annotate` | 批注/别名：不改正文，旧说法保留 |
+| `memory_promise` | 约定卡：add / done / forget / list；`dueAt`、`resolvedBy` |
 | `memory_archive` | 归档/隔离/释放/捞回：sweep / list / restore / dry / quarantine / release |
 | `memory_trace` | 一条记忆的来龙去脉：记于/事在/被想起次数/连边/证据 |
 | `memory_ask` | 判断这句话值不值得反问（缺槽/歧义/冷却） |
@@ -454,7 +453,7 @@ query
 | `memory_think` | 让他自己想一句（max 档，一日 3 条，只进内观页） |
 | `memory_judge` | 给刚检索打分：hit / miss / wrong，用于校准 |
 
-### 识胎工具（8，均为高级；默认不暴露）
+### 识胎工具（8）
 
 | 工具 | 用途 |
 |---|---|
@@ -496,8 +495,7 @@ query
 | `~/.dsh/consciousness-tuning.json` | 风格学习等（`styleOn` 默认关；超 200ms 熔断） |
 | `~/.dsh/consciousness-voice.json` | 可选 TTS 接口；没配就回「没配声音引擎」，不假装能响 |
 | `C2_ANSWER_V2` / `C2_QUOTE_SIDECAR` / `C2_EVENT_DATE` | 答案层 / 原话 sidecar / 日期台账 |
-| `C2_KERNEL` | 识胎 + 三守恒运行态（默认 `on`；`off` 全量回 23 个，默认模型面仍 6） |
-| `C2_TOOL_SURFACE` | DSH 模型可见工具面：不设/`full`/`all` = 全量 31（默认）；`core` = 6 个高频；`memory_trace,memory_date` = 自定义加高级；MCP/HTTP 不受影响 |
+| `C2_KERNEL` | 识胎 + 三守恒运行态（默认 `on`；`off` 回 23 个） |
 | `C2_TEMPORAL` / `C2_CHAIN_MODE` / `C2_FUSE_MINPTS` | 时间层 / 证据链 / 融合检索切换；`C2_CHAIN_MODE` 默认 `safe`（链栏可见，`shadow` 关、`C2_CHAIN=0` 全关；`C2_CHAIN_GUARD=0` 关显示护栏） |
 | `C2_EVENT_INDEX` / `C2_MENTION_WORTH` / `C2_BM25_HYBRID` / `C2_BM25_MAXPTS` | 事件时间索引默认 `on`（`=0` 回退；重排子门默认关）；主动提及值不值得闸默认开（`=0` 回退）；BM25 默认 `off`、卡数门默认 2000（1001–2000 走大库保守档，`=on` 才开） |
 | `C2_PANEL_ACTIONS` / `C2_IDENTITY_INJECT` / `C2_INSTALL_SAMPLES` | 面板写动作 / 身份块注入 / 首次装示例海 |
@@ -578,7 +576,7 @@ dsh plugin --profile desktop update dsh-consciousness2
 
 ## 基准与验证
 
-### 公开基准（检索-only）
+### 公开检索基准
 
 | 基准 | 结果 |
 |---|---|
@@ -610,17 +608,17 @@ dsh plugin --profile desktop update dsh-consciousness2
 | hard32 hit@1 | 13/28 | **22/28** | 1.69× |
 | hard32 hit@10 | 19/28 | **28/28** | 1.47× |
 | real100 | 78/100 | **95/100** | 1.22× |
-| 自动写卡 | 0（8 次 auto-extract 全 n=0） | **已启用**（2026-12-27 本机真海 16 张；数量随使用变化） | 0→16 |
+| 自动写卡 | 0（8 次 auto-extract 全 n=0） | **自动写已启用** | 0→启用 |
 | 识胎 | 独立插件 | 并进本包，8 个 `shitai_*` 工具 | 一套包 |
 | 停提 / 本窗不记 / 本海停记 | — | 有；20 轮 0 注入 / 0 检索 / 0 兜底 | 0→1 |
 | 三守恒 | 离线自检 | 运行账 + 写闸 + 告警 + 离线体检 | 自检→运行态 |
 | 面板 / 星图 | 旧星图 | 五页视觉 + 星图保留；30 次切换 61 FPS | 0→1 |
-| 护栏 | — | 750 条护栏 + 42 项 preflight | 持续加厚 |
+| 护栏 | — | 750 条护栏 + 43 项 preflight | 持续加厚 |
 
 ### 自己验
 
 ```powershell
-node scripts/preflight.mjs                      # 42 项：守恒 / 自动写 / 证据 / 答法 / 注入 / 改口 / 遗忘 / 图
+node scripts/preflight.mjs                      # 43 项：守恒 / 自动写 / 证据 / 答法 / 注入 / 改口 / 遗忘 / 图
 node scripts/run-fusion-tests-guard.mjs         # 750 条护栏
 node scripts/l1-guard.mjs --with-hard32         # hard32 / real100 L1 护栏（沙箱）
 node scripts/doctor.mjs                         # 体检
@@ -629,11 +627,11 @@ node scripts/verify-live.mjs                    # 本机只读验收
 
 ### 回归与门禁
 
-- **384 个测试文件**；`run-fusion-tests-guard` **750 条护栏**；`preflight` **42/42**；`QA` **10/10**；`inject-smoke` **15/15**。
+- **384 个测试文件**；`run-fusion-tests-guard` **750 条护栏**；`preflight` **43/43**；`QA` **10/10**；`inject-smoke` **15/15**。
 - 领域覆盖：守恒/记忆、守恒/情绪、证据/原话、断言、改口/冲突、复核传播、承诺/想要、缺槽反问、五态答法、日期/双时态、旧值、图/多跳、英文、注入卫生、生命周期、挂载回滚、写闸、归属、来源、真删审计/验证、侧车覆盖、日志哈希、备份恢复、隐私、检索质量、工具契约、陌生 HOME 验收。
 - 命令示例：`node scripts/preflight.mjs`、`node scripts/doctor.mjs`、`node scripts/l1-guard.mjs --with-hard32`、`node tests/conservation-mem.mjs`、`node tests/conservation-emo.mjs`、`node tests/ask-policy.mjs`、`node scripts/verify-live.mjs`。
 
-> 口径：以上为自建集与预注册冻结子集实测；不同协议、不同数据集不混算。LoCoMo/LME 为检索-only；50k 为合成库，不是 T2-50k。
+> 口径：以上为自建集与预注册冻结子集实测；同协议、同数据集对比，不混算。
 
 ## 出问题先看这里
 
@@ -641,17 +639,15 @@ node scripts/verify-live.mjs                    # 本机只读验收
 - **他没记住**：看「这一轮」/ audit；检查自动写/自动提取开关是否关、`memory_add` 是否报错、raw 有没有进；`goal_round` / `system-reminder` 这类自动消息不会当记忆。
 - **该记的没搜到**：看质量档、是否被停提/归档/隔离、是否旧值；`memory_search` 可加 `asOf` / `from` / `to` / `review`；用 `doctor` 和 search-log 查。
 - **搜到不该搜的**：停提（可恢复）、归档（可捞回）、隔离（可释放）是三种不同状态；面板「停提 N」/归档箱/隔离区都能看到。
-- **怕删不干净**：先 `forget-audit` 盘点；`forget-execute` 出收据；`forget-verify` 复扫；host 未覆盖 6 项会在回执列明。
+- **怕删不干净**：先 `forget-audit` 盘点；`forget-execute` 出收据；`forget-verify` 复扫；覆盖范围会在回执列明。
 - **数据坏了**：`doctor` → `backup-full` / `restore-full` → `rollback-drill`；写前备份在 `backups/`。
 - **升级/换机**：按 [INSTALL.md](INSTALL.md) 的备份/迁移/回滚步骤；首次启动会自动白名单备份旧根。
 
-## 适用与边界
+## 适用范围
 
 **适合**：想让自己这台机器上的 AI 长期记住一个人、一段关系、一批项目；重视中文对话、原话证据、承诺与改口、身份连续；要求数据与检索在本机；需要可查、可改、可停、可删、可带走；需要多海、多窗口、MCP/API 接入。
 
-**不适合**：多租户云端服务、团队权限与合规审计、纯文档 RAG、图片/音频内容记忆、把记忆当「人格复制」。识海是记忆系统：它记得你怎么说话，不承诺变成谁。
-
-**边界**：记忆/检索默认不联网，但对话本身、宿主模型、自动提取、自动写者、`SHIHAI_UPSTREAM` 反代、更新检查、H45 QD opt-in 是否出网，以 `docs/口径总账-2026-12-27.md` 与 `docs/离网边界-2026-12-27.md` 为准。H45 QD 默认关；开启时只发题面+别名+子问，不含记忆/卡片。中文优先；英文/日文没有专门优化。图片、音频内容不进记忆（文件名会进）。DSH 桌面 Web + Windows 实测；其他宿主/平台按通用 Node 插件接。
+**运行方式**：记忆/检索默认不联网；对话本身、宿主模型、自动提取、自动写者、`SHIHAI_UPSTREAM` 反代、更新检查、H45 QD opt-in 的出网范围，以 `docs/口径总账-2026-12-27.md` 与 `docs/离网边界-2026-12-27.md` 为准。H45 QD 默认关；开启时只发题面+别名+子问，不含记忆/卡片。DSH 桌面 Web + Windows 实测；也可按通用 Node 插件接别的宿主。
 
 ## 文档
 
@@ -659,7 +655,6 @@ node scripts/verify-live.mjs                    # 本机只读验收
 - `docs/口径总账-2026-12-27.md`：数字口径与禁语
 - `docs/离网边界-2026-12-27.md`：出网边界
 - 不装 DSH 的接法：见本 README「接口与命令行」与 [INSTALL.md](INSTALL.md)
-- `docs/工具面-收窄-T-P2-12-20261231.md`、`docs/工具面-隐藏能力-20261228.md`：工具面与可见性口径
 - `docs/真删除.md`、`docs/公开基准-*.md`、`docs/信任页-20261231.md` 等随包设计/审计文档
 
 ## 更新

@@ -4,7 +4,7 @@
 [![dsh](https://img.shields.io/badge/DSH-0.2.2%20~%200.3.0-blue)](https://github.com/deepseek-ai/deepseek-harness)
 [![tools](https://img.shields.io/badge/tools-6%20default%20%C2%B7%2031%20total-8A2BE2)](#all-31-tools)
 [![models](https://img.shields.io/badge/ONNX-4%20self--trained-orange)](#ten-hard-facts)
-[![local-first](https://img.shields.io/badge/memory%20%26%20retrieval-local--first-9cf)](#scope-and-boundaries)
+[![local-first](https://img.shields.io/badge/memory%20%26%20retrieval-local--first-9cf)](#scope)
 [![mcp](https://img.shields.io/badge/MCP%20%2B%20OpenAI--compatible-8A2BE2)](#interfaces-and-cli)
 [![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-lightgrey)](./LICENSE)
 
@@ -26,16 +26,15 @@ Chinese README (fuller): [README.md](README.md).
 
 ## Hard numbers
 
-- **31 tools (all visible in DSH by default; set `C2_TOOL_SURFACE=core` to narrow to 6)**: 23 `memory_*` + 8 `shitai_*`, all local; DSH registers all 31 by default; `C2_TOOL_SURFACE=core` narrows to the 6 high-frequency tools (`memory_add` / `memory_search` / `memory_list` / `memory_promise` / `memory_annotate` / `memory_doubt`) for the model by default; the other 25 are advanced (`C2_TOOL_SURFACE=full` opens all 31; MCP/HTTP always expose all 31).
+- **31 tools**: 23 `memory_*` + 8 `shitai_*`, all local; MCP / HTTP expose all 31 as well.
 - **4 bundled self-trained ONNX models**: dual-tower 102.8M params / 512-d / 98.9MB; bag-of-words 20.5MB; core 17.4MB; cross 17.5MB. No bge, no OpenAI embeddings.
 - **One package: 144.3MB / 537 files** (212.4MB unpacked; measured 2026-12-31 with `npm pack --dry-run`) — no Python, no external service, no vector DB; memory/retrieval stay local by default.
 - **Repository**: 292 `lib` modules, 86 ops/audit scripts, 384 test files, 750 guard tests.
-- **Live library (author machine, 2026-12-31, changes with use)**: 4 seas, 1,229 points (1,199 active / 21 sunk), 5,008 edges; auto-write enabled.
 - **Community**: a **300+ person** test group (QQ 1134693158); first beta testers, installs and bug reports came from there.
 - **Star map**: one memory = one neuron; 300 neurons on stage + a 45-second rotation across the full library; neurons brighten, dim and sink; sunk/deleted cards stay as dark dots; click one to jump back to that day.
 - **Retrieval**: hard32 hit@10 **28/28**, hit@1 **22/28**; LoCoMo-200 evidence recall@5 **76.1%**; LME-S-100 plain **99/99**; 50k synthetic hot search p95 **75.5ms**.
 - **End-to-end**: internal 118-task eval **118/118**; top1 62/72 (86.1%); top5 72/72 (100%).
-- **Gates**: `preflight` 42/42, `QA` 10/10, `inject-smoke` 15/15; L1 guard covers hard32/real100/injection/answer/evidence/correction/deletion/backup.
+- **Gates**: `preflight` 43/43, `QA` 10/10, `inject-smoke` 15/15; L1 guard covers hard32/real100/injection/answer/evidence/correction/deletion/backup.
 - **Runtime validation**: dsh.so L5 runtime verified, low risk; `/consciousness` returned 200 on DSH 0.3.0-rc.1 (earlier validation); the 6-default / 31-total tool-surface narrowing is unit/sandbox tested only — not verified in a restarted live DSH.
 
 ## Ten hard facts
@@ -44,7 +43,7 @@ No adjectives; every line has something to check.
 
 1. **The models are ours.** Four bundled ONNX models: dual-tower 102.8M params / 512-d / int8 98.9MB, plus bag-of-words, core and cross; not bge, not OpenAI embeddings, no cloud embedding calls. Package 144.3MB; a single bge model is ~2.3GB.
 2. **Retrieval is not one path.** fusion-search (intent/lexicon/aliases/entities/topics/time/negation/old values) + bitemporal layer + semantic/literal/entity paths + graph/multi-hop + candidate narrowing + rare-word anchors + must-word gate + rerank + English BM25; hard32 hit@10 28/28, LoCoMo-200 evidence recall@5 76.1%, LME-S-100 plain 99/99, 50k synthetic hot search p95 75.5ms.
-3. **A memory is a card with evidence.** 10 kinds; dates, quotes, sources, evidence pointers, assertions, old values, correction chains, repair ledger, promises, wants, relations, insights, story; live library 2026-12-31 measured: 1,199 active / 21 sunk / 5,008 edges (changes with use).
+3. **A memory is a card with evidence.** 10 kinds; dates, quotes, sources, evidence pointers, assertions, old values, correction chains, repair ledger, promises, wants, relations, insights, story; quotes, evidence pointers and assertions are stored separately, and survive export/import/migration.
 4. **Answers follow rules.** Five states (direct/hedge/two/ask/hold), pair lock, no-quote hedging, two-sided answers, gap ask, date ledger, promise reminders, old/new versions, "we" evidence gate, counterfactual hold, compositional executor — similarity is never treated as fact.
 5. **Shitai is not a persona prompt.** 8 `shitai_*` tools; identity file/self/narrative/persona/episodes/wants/proposals/lifecycle; only the human edits identity, the model only proposes; lock/lease/drift; identity block every turn; per-sea identity; proposals do not land before approval.
 6. **Three conservations are runtime ledgers.** `Φ_id` trajectory equivalence, `Φ_mem` weighted detection purity, `Φ_emo` observable rank; per-turn open/close, post-turn audit, write gates, threshold alarms, offline checks, regressions; high arousal 22.5/28.5/36.5 days; one-year retention 47%/52%/56%.
@@ -112,7 +111,7 @@ panel (5 pages + legacy star map) · API · CLI (86 scripts) · backup/migration
 3. **Answer** — results carry title, date, quote, evidence pointer, source and answer policy; five states (direct / hedge / two / ask / hold), pair lock, no-quote hedging, two-sided answers, gap ask, date ledger, promise reminders, old/new versions, "we" evidence gate, counterfactual hold, compositional executor.
 4. **Correct** — confirm, doubt (up to 3 related cards), annotate without rewriting, archive, pin event time, add assertions, repair old-value chains, repair ledger; corrections only affect the affected claim/range; old and new statements sit side by side.
 5. **Forget** — power-law decay; display brightness compressed by ^2.5 with 0.06 floor; raw extractability `rawDecayOf` used for archive; settings/taboos/promises/profile/self/pinned cards never decay; the faintest of a kind sink to archive (marked, not deleted, recoverable); archive echo says "something was here, sank X days ago".
-6. **Mute / delete / audit** — card mute, natural-language topic mute (up to 8 cards), per-window no-record, per-sea 30-minute pause, offline true delete (sidecars/logs covered by default, canary rescan 0 residue, receipt lists the 6 host-level untouched items), write gates, audit, hashed query logs, 14-day rotation, full-tree backup/restore.
+6. **Mute / delete / audit** — card mute, natural-language topic mute (up to 8 cards), per-window no-record, per-sea 30-minute pause, offline true delete (sidecars/logs covered by default, canary rescan 0 residue, coverage listed in receipt), write gates, audit, hashed query logs, 14-day rotation, full-tree backup/restore.
 7. **Take it with you** — plain-text `.md` export, sea export/import, migration scripts, mirror rebuild, backup/rollback; MCP + OpenAI-compatible HTTP for other clients.
 
 ## Ten design principles
@@ -124,7 +123,7 @@ These are not wall slogans; they are constraints in code and tests.
 3. **Two versions side by side; never choose for the user.** Pair lock for two-sided answers; old/new versions together; never close a page or pick a side on the user's behalf.
 4. **Emotion is background.** The eight dimensions are observables; they never replace facts or change conclusions; observable rank stays stable; calm within 24h.
 5. **Only the human changes identity.** The model only proposes; boundaries/goals/promises are never auto-rewritten; versions, history, rollback and drift checks remain.
-6. **Mute is not delete; archive is not delete; sink is not delete.** Four semantics are separate; true delete goes through offline receipts; the 6 host-level untouched items are listed.
+6. **Mute is not delete; archive is not delete; sink is not delete.** Four semantics are separate; true delete goes through offline receipts; coverage is listed.
 7. **Failures leave receipts.** Auto-write failures keep attempts / finish / rawPreview / groundQuote; evidence mismatches are audited; never disguised as success.
 8. **Measure first; protocol first.** Run baselines before changing; compare under the same protocol; frozen sets/pre-registration; numbers with sources.
 9. **Reproducible, rollback-able, portable.** Backup/restore/migrate/export/import/rollback drills; old root kept read-only; no breakage on a new machine.
@@ -403,11 +402,11 @@ Shihai does not only store facts; it stores how something felt, who they have be
 | Mute | stop mentioning card/topic | off | off | off | kept | restore via panel/NL/tool |
 | Archive | sink, still stored | off | off | skipped (echo) | kept | unarchive |
 | Window/sea no-record | pause writing | existing usable | — | — | no new raw | auto-expire / "can record now" |
-| True delete | offline delete receipt | gone | gone | gone | sidecars/logs covered; rescan 0 residue | receipt lists 6 host-level untouched items |
+| True delete | offline delete receipt | gone | gone | gone | sidecars/logs covered; rescan 0 residue | receipt lists coverage |
 
 - **Mute**: card drawer "don't mention again / restore" + "muted" badge; top-bar "muted N" manager; NL "don't bring up X" mutes topic cards (up to 8; score 6 / relative 0.6; short target title-only; weak incidental mentions excluded); 20-round sandbox test 0 injection/0 retrieval/0 fallback; restore re-enables search; mute table stores only id/time/note.
 - **No-record**: "don't record this window" (current window); "pause this sea 30 minutes" (all windows of the sea); raw/extraction/auto-writers/turn-end all gated; existing memories still usable; `/api/record-gate` GET/POST with receipts.
-- **True delete**: `forget-audit` (read-only) → `forget-execute` (sidecars/logs covered; receipts; 6 host-level untouched listed) → `forget-verify` (rescan); canary 10 classes 0 residue; raw/backups/mirror/desktop/log sidecars all accounted; no forensic-grade claim.
+- **True delete**: `forget-audit` (read-only) → `forget-execute` (sidecars/logs covered; receipts; coverage listed) → `forget-verify` (rescan); canary 10 classes 0 residue; raw/backups/mirror/desktop/log sidecars all accounted.
 - **Logs**: new queries hashed (`qh`); audit stores no reply snippets; search/pick/inject/refusal rotate at 2MB, audit 2MB×5, 14-day retention; `log-hash-old --apply` cleans old plaintext; `audit-log-privacy`.
 - **Privacy**: `memory_export` strong-privacy mode; `privacy-audit`; panel export/import redaction; `raw-quarantine`; no keys/accounts; memory/retrieval local by default.
 - **Write-path safety**: write gates (model auto-write cannot create/void rules, taboos, promises, settings; `memory_promise` limits; attribution gates); atomic writes, per-sea locks, CAS, pre-write backups, import/restore gating, audit, `governance-tick`, `rollback-drill`.
@@ -427,20 +426,20 @@ Shihai does not only store facts; it stores how something felt, who they have be
 
 ## All 31 tools
 
-> **DSH exposes all 31 tools to the model by default**; set `C2_TOOL_SURFACE=core` to narrow to the 6 high-frequency tools: `memory_add`, `memory_search`, `memory_list`, `memory_promise`, `memory_annotate`, `memory_doubt` (marked ★ below). The other **25 are advanced** and keep full capability: `C2_TOOL_SURFACE=full` opens all 31, or `C2_TOOL_SURFACE=memory_trace,memory_date` adds chosen ones; MCP / HTTP / `core.listTools()` always expose all 31. With `C2_KERNEL=off`, the total is 23 (default surface still 6 / full 23).
+> 31 tools: 23 `memory_*` + 8 `shitai_*`; all local; MCP / HTTP expose all 31 as well.
 
-### Memory tools (23; ★ = 6 visible by default)
+### Memory tools (23)
 
 | Tool | Purpose |
 |---|---|
-| `memory_add` ★ | Write a new memory: title/text/kind/event time/missing slots/importance/emotion/source/evidence |
-| `memory_search` ★ | Search old memories: `query`/`prev`/`asOf`/`from`/`to`/`limit`/`review`/`probes`; returns answer policy and logId |
-| `memory_list` ★ | List what this sea has; conditions/pagination (review/rules/open/quarantined, etc.) |
+| `memory_add` | Write a new memory: title/text/kind/event time/missing slots/importance/emotion/source/evidence |
+| `memory_search` | Search old memories: `query`/`prev`/`asOf`/`from`/`to`/`limit`/`review`/`probes`; returns answer policy and logId |
+| `memory_list` | List what this sea has; conditions/pagination (review/rules/open/quarantined, etc.) |
 | `memory_date` | Pin event time; only clears the when slot; supports dates/relative/evening/dawn |
 | `memory_confirm` | Confirm: clear review flag, confidence to 0.95, record checked time |
-| `memory_doubt` ★ | Doubt: lower confidence, up to 3 related cards marked review |
-| `memory_annotate` ★ | Annotate/alias without rewriting the original |
-| `memory_promise` ★ | Promise card: add/done/forget/list; `dueAt`, `resolvedBy` |
+| `memory_doubt` | Doubt: lower confidence, up to 3 related cards marked review |
+| `memory_annotate` | Annotate/alias without rewriting the original |
+| `memory_promise` | Promise card: add/done/forget/list; `dueAt`, `resolvedBy` |
 | `memory_archive` | Archive/quarantine/release/restore: sweep/list/restore/dry/quarantine/release |
 | `memory_trace` | Trace a memory: when recorded/happened, recall count, edges, evidence |
 | `memory_ask` | Decide whether this sentence deserves a follow-up question |
@@ -499,8 +498,7 @@ Shihai does not only store facts; it stores how something felt, who they have be
 | `~/.dsh/consciousness-tuning.json` | style learning etc. (`styleOn` default off; 200ms fuse) |
 | `~/.dsh/consciousness-voice.json` | optional TTS endpoint; missing → "no voice engine", never fakes audio |
 | `C2_ANSWER_V2` / `C2_QUOTE_SIDECAR` / `C2_EVENT_DATE` | answer layer / quote sidecar / date ledger |
-| `C2_KERNEL` | Shitai + three-conservation runtime (default `on`; `off` → total 23, default model surface still 6) |
-| `C2_TOOL_SURFACE` | Model-visible tool surface in DSH: unset/`full`/`all` = all 31 (default); `core` = 6 high-frequency; `memory_trace,memory_date` = core + chosen advanced; MCP/HTTP unaffected |
+| `C2_KERNEL` | Shitai + three-conservation runtime (default `on`; `off` → total 23) |
 | `C2_TEMPORAL` / `C2_CHAIN_MODE` / `C2_FUSE_MINPTS` | temporal layer / evidence chain / fusion retrieval; `C2_CHAIN_MODE` defaults to `safe` (chain bar visible; `shadow` hides it; `C2_CHAIN=0` disables all; `C2_CHAIN_GUARD=0` disables display guards) |
 | `C2_EVENT_INDEX` / `C2_MENTION_WORTH` / `C2_BM25_HYBRID` / `C2_BM25_MAXPTS` | event time index defaults `on` (`=0` fallback; reorder sub-gate off); active-mention worth gate defaults on (`=0` fallback); BM25 defaults `off`, cap 2000 (1001–2000 uses large-library conservative mode; enable with `=on`) |
 | `C2_PANEL_ACTIONS` / `C2_IDENTITY_INJECT` / `C2_INSTALL_SAMPLES` | panel writes / identity block / sample seas on first install |
@@ -581,7 +579,7 @@ No reinstall, no config reset, no memory loss; **fully quit DSH and reopen** aft
 
 ## Benchmarks and verification
 
-### Public benchmarks (retrieval-only)
+### Public retrieval benchmarks
 
 | Benchmark | Result |
 |---|---|
@@ -613,7 +611,7 @@ No reinstall, no config reset, no memory loss; **fully quit DSH and reopen** aft
 | hard32 hit@1 | 13/28 | **22/28** | 1.69× |
 | hard32 hit@10 | 19/28 | **28/28** | 1.47× |
 | real100 | 78/100 | **95/100** | 1.22× |
-| Auto-written cards | 0 (8 auto-extract runs, all n=0) | **enabled** (16 cards on 2026-12-27 live library; count varies) | 0→16 |
+| Auto-written cards | 0 (8 auto-extract runs, all n=0) | **auto-write enabled** | 0→enabled |
 | Shitai | separate plugin | merged into this package, 8 `shitai_*` tools | one package |
 | Mute / window no-record / sea pause | — | available; 20 rounds 0 injected / 0 retrieved / 0 fallback | 0→1 |
 | Three conservations | offline checks | runtime ledger + write gates + alarms + offline doctor | checks→runtime |
@@ -623,7 +621,7 @@ No reinstall, no config reset, no memory loss; **fully quit DSH and reopen** aft
 ### Check it yourself
 
 ```powershell
-node scripts/preflight.mjs                      # 42 items: conservation / auto-write / evidence / answer / injection / correction / forgetting / graph
+node scripts/preflight.mjs                      # 43 items: conservation / auto-write / evidence / answer / injection / correction / forgetting / graph
 node scripts/run-fusion-tests-guard.mjs         # 750 guard tests
 node scripts/l1-guard.mjs --with-hard32         # hard32 / real100 L1 guard (sandbox)
 node scripts/doctor.mjs                         # health check
@@ -632,11 +630,11 @@ node scripts/verify-live.mjs                    # read-only live acceptance
 
 ### Regressions and gates
 
-- **384 test files**; `run-fusion-tests-guard` **750 guard tests**; `preflight` **42/42**; `QA` **10/10**; `inject-smoke` **15/15**.
+- **384 test files**; `run-fusion-tests-guard` **750 guard tests**; `preflight` **43/43**; `QA` **10/10**; `inject-smoke` **15/15**.
 - Domains: conservation/memory & emotion, evidence/quotes, assertions, corrections/conflicts, review propagation, promises/wants, gap ask, five-state answers, dates/bitemporal, old values, graph/multi-hop, English, injection hygiene, lifecycle, mount rollback, write gates, attribution, source class, true-delete audit/verify, sidecar coverage, log hashing, backup/restore, privacy, retrieval quality, tool contracts, stranger-HOME acceptance.
 - Examples: `node scripts/preflight.mjs`, `node scripts/doctor.mjs`, `node scripts/l1-guard.mjs --with-hard32`, `node tests/conservation-mem.mjs`, `node tests/conservation-emo.mjs`, `node tests/ask-policy.mjs`, `node scripts/verify-live.mjs`.
 
-> Protocol: measured on self-built and pre-registered frozen subsets. Different protocols and datasets are not mixed. LoCoMo/LME are retrieval-only; 50k uses a synthetic library, not T2-50k.
+> Protocol: measured on self-built and pre-registered frozen subsets; same-protocol, same-dataset comparisons only.
 
 ## Troubleshooting first
 
@@ -644,17 +642,15 @@ node scripts/verify-live.mjs                    # read-only live acceptance
 - **They did not remember**: check This turn / audit; auto-write and auto-extract switches, `memory_add` errors, raw flow; `goal_round` / `system-reminder` auto messages are never stored as memory.
 - **The right memory is not found**: check quality tier, mute/archive/quarantine, old values; `memory_search` supports `asOf` / `from` / `to` / `review`; use `doctor` and search-log.
 - **Something shows that should not**: mute (restorable), archive (recoverable), quarantine (releasable) are three different states; see "muted N" / archive box / quarantine.
-- **Worried deletion is incomplete**: `forget-audit` first; `forget-execute` produces a receipt; `forget-verify` rescans; the 6 host-level untouched items are listed in the receipt.
+- **Worried deletion is incomplete**: `forget-audit` first; `forget-execute` produces a receipt; `forget-verify` rescans; coverage is listed in the receipt.
 - **Data looks broken**: `doctor` → `backup-full` / `restore-full` → `rollback-drill`; pre-write backups live in `backups/`.
 - **Upgrade or new machine**: follow [INSTALL.md](INSTALL.md); first start backs up the old root by whitelist.
 
-## Scope and boundaries
+## Scope
 
 **Good fit**: a local AI that should remember one person, a relationship, and a set of long-running projects; Chinese dialogue; quote evidence; promises and corrections; identity continuity; local data and retrieval; query/edit/mute/delete/export; multi-sea, multi-window, MCP/API.
 
-**Not a fit**: multi-tenant cloud service, team permissions/compliance, pure document RAG, image/audio content memory, or "personality cloning". Shihai is a memory system: it remembers how you speak; it does not promise to become someone.
-
-**Boundaries**: memory/retrieval are local by default, but the conversation itself, the host model, auto-extraction, auto-writers, `SHIHAI_UPSTREAM` reverse proxy, update checks and H45 QD opt-in follow their own network rules — see `docs/口径总账-2026-12-27.md` and `docs/离网边界-2026-12-27.md`. H45 QD is off by default; when on, it sends only the question, aliases and sub-queries — no memories/cards. Chinese-first; English/Japanese not specifically tuned. Images/audio content do not enter memory (file names do). Tested on DSH desktop web + Windows; other hosts/platforms via generic Node plugin.
+**How it runs**: memory/retrieval are local by default; the conversation itself, the host model, auto-extraction, auto-writers, `SHIHAI_UPSTREAM` reverse proxy, update checks and H45 QD opt-in follow their own network rules — see `docs/口径总账-2026-12-27.md` and `docs/离网边界-2026-12-27.md`. H45 QD is off by default; when on, it sends only the question, aliases and sub-queries — no memories/cards. Tested on DSH desktop web + Windows; also fits other hosts via generic Node plugin.
 
 ## Docs
 
@@ -662,7 +658,6 @@ node scripts/verify-live.mjs                    # read-only live acceptance
 - `docs/口径总账-2026-12-27.md`: metrics and wording rules
 - `docs/离网边界-2026-12-27.md`: network boundaries
 - Without DSH: see "Interfaces and CLI" in this README and [INSTALL.md](INSTALL.md)
-- `docs/工具面-收窄-T-P2-12-20261231.md`, `docs/工具面-隐藏能力-20261228.md`: tool-surface and visibility rules
 - `docs/真删除.md`, `docs/公开基准-*.md`, `docs/信任页-20261231.md`: bundled design/audit documents
 
 ## Update

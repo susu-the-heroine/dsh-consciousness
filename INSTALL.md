@@ -12,7 +12,7 @@
 
 - 左侧栏会多一个金圈「识」字；默认入口 `http://127.0.0.1:<端口>/consciousness`（新面板）。
 - 旧星图一直保留在 `/consciousness/star`。
-- 工具 31 个（DSH 默认全量注册；设 `C2_TOOL_SURFACE=core` 只注册 6 个高频工具：`memory_add` / `memory_search` / `memory_list` / `memory_promise` / `memory_annotate` / `memory_doubt`；其余 25 个高级，`C2_TOOL_SURFACE=full` 全开，MCP/HTTP 始终全量）：23 个 `memory_*`（`memory_add` / `memory_list` / `memory_search` / `memory_trace` / `memory_analogy` / `memory_story` / `memory_sediment` / `memory_rhythm` / `memory_ask` / `memory_archive` / `memory_render` / `memory_date` / `memory_judge` / `memory_promise` / `memory_sea` / `memory_confirm` / `memory_doubt` / `memory_think` / `memory_annotate` / `memory_export` / `memory_import` / `memory_count` / `memory_synthesize`）+ 8 个识胎 `shitai_*`（status/attach/detach/chat/memory/identity_channel/identity_score/memory_decay）。默认 `C2_KERNEL=on`；`C2_KERNEL=off` 时全量回 23 个（默认模型面仍 6）并关身份注入/轮账/三守恒运行态。
+- 工具 31 个：23 个 `memory_*`（`memory_add` / `memory_list` / `memory_search` / `memory_trace` / `memory_analogy` / `memory_story` / `memory_sediment` / `memory_rhythm` / `memory_ask` / `memory_archive` / `memory_render` / `memory_date` / `memory_judge` / `memory_promise` / `memory_sea` / `memory_confirm` / `memory_doubt` / `memory_think` / `memory_annotate` / `memory_export` / `memory_import` / `memory_count` / `memory_synthesize`）+ 8 个识胎 `shitai_*`（status/attach/detach/chat/memory/identity_channel/identity_score/memory_decay）。默认 `C2_KERNEL=on`；`C2_KERNEL=off` 时回 23 个并关身份注入/轮账/三守恒运行态。
 - 0.8.0 的存储统一到**新根** `~/.dsh/consciousness`；老用户原来的 `~/.dsh/consciousness-seas` 只读保留，启动时自动备份再迁移。
 - 运行时**零外部安装**：不装 Python、不启服务、不装外部数据库或向量库；内部用 Node 内置 `node:sqlite` 做 FTS 镜像（`memory.db`），推理用随包 `onnxruntime-node`（第三方原生推理引擎）；模型自训、检索/排序自研——不是所有组件都自研。
 
@@ -317,9 +317,9 @@ dsh plugin --profile desktop remove dsh-consciousness2
 - 记忆超过几万条的性能没有正式基线：T2 10k 只是**观测**（84.5/92.5/93.5/96.5，向量覆盖 8000/10000 两口径冲突，见 `docs/口径总账-2026-12-27.md`）；2026-12-29 沙箱实测（H25；**合成库 30 题，非 T2-50k、非产品承诺**）：10k 热 p50 62ms/p95 74ms；25k 热 p50 136ms/p95 166ms；50k 热 **p50 68.1ms / p95 75.5ms**、冷首问 2.59s、RSS 峰 1.14GB、召回 top1/top5/top20 = 76.7/90/100；磁盘 371MiB、建向量 28s、无向量时回退全库仍是成本；**T2-50k（200 题）已跑（H25 产品链）**：lex **60.5/86.5/92.5**、vec 词袋 **63.0/84.0/92.0**（组件 60.5/86.5/91.5；H22 旧 56.0/74.0/84.0、56.0/74.5/85.0）；冷 22–33s、RSS 2.6–3.0GB；**不写 T2 达标**；T2-10k/双塔/PerLTQA 未测。别把 10k/50k 数字当承诺，详见 `docs/50k-链路-20261228.md`、`docs/T2-50k-产品层-H25-20261229.md`。
 - 写入默认是 Node；要退回旧 Python 写入路径：设 `DSH_WRITER=py`（需要 Python；批量导入也走 Python）。没有 Python 时单条写/搜不受影响。
 - 真删除：面板「删」仍是沉底/归档 + 清 `data.json` 里那条；**真删除走离线 CLI**：`node scripts/forget-execute.mjs --id <n>`（v1.1：默认 dry-run；apply 需 `--apply --confirm "FORGET <manifestId>"`；新根全层清洗；旧根命中默认阻断，`--include-legacy` 才清；V2 语义/V7 恢复探针已做；收据只 id/计数/哈希/HMAC/文件/未覆盖；宿主层/`host_uncovered`、无 idx 的 `vectors.bin` 备份、旧根 V2、V5/V6 等如实列 uncovered；见 `docs/真删除.md`）。不把 D2 说成 D3。
-- 全修后默认：全量 31 工具、DSH 默认全量（`C2_TOOL_SURFACE=core` 收窄到 6 个高频）、身份块注入、每轮账/三守恒、自动写者/治理巡检、事件索引（`C2_EVENT_INDEX` 默认 on）、关系链栏（`C2_CHAIN_MODE` 默认 safe，`C2_CHAIN=0` 全关；显示护栏 `C2_CHAIN_GUARD=0` 可关）、主动提及值不值得闸（`C2_MENTION_WORTH=0` 回退）都开；BM25 默认 off、卡数门 2000（`C2_BM25_HYBRID=on` 才开）；要回退旧行为设 `C2_KERNEL=off`；要关自动写者设 `C2_WRITERS=0`；要关治理巡检设 `C2_NO_GOVERNANCE=1`；写闸只看不拦设 `CONSERVATION_MODE=shadow`；关面板动作设 `C2_PANEL_ACTIONS=0`。
-- 仍未做/有限：真删除执行器 v1 只覆盖离线+停写根的新根数据/raw/vectors/SQLite/backups/mirror/导出/侧车全层清洗（旧根命中默认阻断、`--include-legacy` 才清；**宿主层、无 idx 的 `vectors.bin` 备份、日志侧车**等未覆盖，收据 `uncovered`/`host_uncovered` 明列）；断网证书 v1 不含真实 OS 抓包、宿主模型与 H45 QD opt-in（开启时仅题面+别名+子问发 deepseek-flash，不含记忆/卡片；默认关）/反代/自动提取/更新检查；50k 合成库 30 题热 p50 68.1ms/p95 75.5ms；T2-50k 产品链已跑（lex 60.5/86.5/92.5，不写达标）；DSH 无 hidden 字段：默认只注册 6 个高频工具，4 个 compat 壳属高级、`C2_TOOL_SURFACE=full` 时可见；wants 有面板/API + 库 + CLI（无 DSH 工具、不自动写/关）；独立 runner 不调模型；**每海独立仍有 P1 7 组未清（见 `docs/全自动启动-2026-12-28.md`；G3 审计在跑）**；不写「真删除已完成」「彻底删除」「全链路零出网已验证」「50k 可用」「每海全独立」。
-- 许可与适用：PolyForm Noncommercial 1.0.0，**只许非商业**；个人非商业免费，**商业/机构商用需授权**；Windows + DSH 实测，Linux/macOS/其它宿主未逐一验；中文优先；不是企业合规/多租户产品；真实多用户 live 证据为 0（npm 11,000+ 是截至 12-05 的下载量，不是用户数）。
+- 全修后默认：31 工具、身份块注入、每轮账/三守恒、自动写者/治理巡检、事件索引（`C2_EVENT_INDEX` 默认 on）、关系链栏（`C2_CHAIN_MODE` 默认 safe，`C2_CHAIN=0` 全关；显示护栏 `C2_CHAIN_GUARD=0` 可关）、主动提及值不值得闸（`C2_MENTION_WORTH=0` 回退）都开；BM25 默认 off、卡数门 2000（`C2_BM25_HYBRID=on` 才开）；要回退旧行为设 `C2_KERNEL=off`；要关自动写者设 `C2_WRITERS=0`；要关治理巡检设 `C2_NO_GOVERNANCE=1`；写闸只看不拦设 `CONSERVATION_MODE=shadow`；关面板动作设 `C2_PANEL_ACTIONS=0`。
+- 仍未做/有限：真删除执行器 v1 只覆盖离线+停写根的新根数据/raw/vectors/SQLite/backups/mirror/导出/侧车全层清洗（旧根命中默认阻断、`--include-legacy` 才清；**宿主层、无 idx 的 `vectors.bin` 备份、日志侧车**等未覆盖，收据 `uncovered`/`host_uncovered` 明列）；断网证书 v1 不含真实 OS 抓包、宿主模型与 H45 QD opt-in（开启时仅题面+别名+子问发 deepseek-flash，不含记忆/卡片；默认关）/反代/自动提取/更新检查；50k 合成库 30 题热 p50 68.1ms/p95 75.5ms；T2-50k 产品链已跑（lex 60.5/86.5/92.5，不写达标）；wants 有面板/API + 库 + CLI（无 DSH 工具、不自动写/关）；独立 runner 不调模型；**每海独立仍有 P1 7 组未清（见 `docs/全自动启动-2026-12-28.md`；G3 审计在跑）**；不写「真删除已完成」「彻底删除」「全链路零出网已验证」「50k 可用」「每海全独立」。
+- 许可与适用：PolyForm Noncommercial 1.0.0，**只许非商业**；个人非商业免费，**商业/机构商用需授权**；Windows + DSH 实测；中文优先。
 - 宿主模型/反代/自动提取/更新检查的出网边界另算；断网证书 v1 只证明临时沙箱默认本地链路/旧星图只读服务的 JS 层无回环外尝试，真实 OS 抓包未做（非管理员）；**H45 QD opt-in 默认关、未覆盖；开启时会出网，只发题面+别名+子问（不含记忆/卡片）**；不写“全链路零出网已验证/所有记忆路径 0 外部 API”。
 
 ---
@@ -387,7 +387,6 @@ dsh plugin --profile desktop remove dsh-consciousness2
 - `README.md` / `README.en.md`：完整说明
 - `docs/口径总账-2026-12-27.md`：所有对外数字/允许与禁止的说法（先看这个）
 - `docs/离网边界-2026-12-27.md`：哪些本地、哪些可能出网、哪些话不能说
-- `docs/工具面-收窄-T-P2-12-20261231.md`、`docs/工具面-隐藏能力-20261228.md`：工具面/可见性口径（默认 6 个高频、`C2_TOOL_SURFACE=full` 全开）
 - `docs/全自动启动-2026-12-28.md`：白板/备份/迁移的启动判断
 - `docs/答案级评测-LLM-reader-20261229.md`：H24 答案级 LLM reader/judge pilot-40（n=40 不显著；H26 不在本包）
 - `docs/T2-50k-产品层-H25-20261229.md`：H25 T2-50k 产品层修复（`C2_FOREIGN_DOC=0` 回退）
